@@ -1,0 +1,196 @@
+{
+ "meta": {
+  "title": "Prévoir la croissance et l'inflation du Bénin : ce que valent les modèles, les prix mensuels et les trimestres estimés",
+  "author": "Ronald Oladé Dossou-Kohi",
+  "footer": "Prévisions macroéconomiques du Bénin | Données réelles et publiques | Étude de cas"
+ },
+ "slides": [
+  {
+   "type": "title",
+   "title": "Prévoir la croissance et l'inflation du Bénin : que valent les modèles ?",
+   "subtitle": "Prévisions annuelles, prix mensuels, trimestres estimés et scénarios, de 2005 à 2027",
+   "note": "Pour : Cellule de conjoncture d'un ministère de l'Économie (mission fictive). Données réelles et publiques. 20 décembre 2026."
+  },
+  {
+   "type": "stats",
+   "title": "Le plus simple est le plus précis, et les prix mensuels n'aident que tard dans l'année",
+   "stats": [
+    {
+     "value": "1,9 pt",
+     "label": "d'erreur sur la croissance avec la moyenne des 5 dernières années (20 prévisions)",
+     "tone": "bleu"
+    },
+    {
+     "value": "2,3 pts",
+     "label": "d'erreur sur l'inflation avec la même méthode",
+     "tone": "bleu"
+    },
+    {
+     "value": "0,8 pt",
+     "label": "d'erreur sur l'inflation de l'année avec 6 mois de prix connus",
+     "tone": "bon"
+    },
+    {
+     "value": "0,44",
+     "label": "corrélation entre trimestres estimés et vrais trimestres",
+     "tone": "mauvais"
+    }
+   ],
+   "takeaway": "Un modèle compliqué ne se justifie pas avec 35 années. Des trimestres estimés ne sont pas des observations.",
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "process",
+   "title": "Comment on juge une prévision",
+   "hSize": 13,
+   "tSize": 11,
+   "steps": [
+    {
+     "h": "Prévoir sans tricher",
+     "t": "Pour chaque année de 2005 à 2024, on prévoit avec les seules données connues l'année d'avant."
+    },
+    {
+     "h": "Comparer",
+     "t": "Sept méthodes simples. Erreur moyenne en points de pourcentage."
+    },
+    {
+     "h": "Tester",
+     "t": "Le test de Diebold-Mariano dit si un écart est assez net pour ne pas venir du hasard.",
+     "focus": true
+    },
+    {
+     "h": "Fourchettes",
+     "t": "Elles viennent des erreurs passées de la méthode, pas d'une formule."
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "title": "La moyenne des 5 dernières années est la plus précise, de peu : 1,9 point sur la croissance",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\01_erreurs_methodes_annuelles.png",
+   "ratio": 0.6056,
+   "heading": "Ce qu'il faut retenir",
+   "bullets": [
+    "Croissance : aucune méthode n'est significativement meilleure (plus petit p : 0,45)",
+    "Inflation : 2,3 point contre 3,2 pour le naïf",
+    "1994 fausse les modèles longs"
+   ],
+   "alt": "Erreur de chaque méthode annuelle",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "image",
+   "title": "La prévision reste près du niveau moyen et ne voit pas les à-coups",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\02_prevu_contre_realise.png",
+   "ratio": 0.5563,
+   "heading": "Prévu et réalisé",
+   "bullets": [
+    "Barres : valeur réalisée",
+    "Ligne : prévision faite un an plus tôt",
+    "Les erreurs viennent surtout de la variabilité courante"
+   ],
+   "alt": "Prévu contre réalisé",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "image",
+   "title": "Les prix mensuels n'aident vraiment qu'à partir du 6e mois : de 1,5 à 0,4 point",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\03_mois_connus_et_erreur.png",
+   "ratio": 0.5563,
+   "heading": "Mois connus",
+   "bullets": [
+    "0 mois : 1,53",
+    "6 mois : 0,78",
+    "9 mois : 0,43",
+    "Prévision annuelle naïve : 1,14"
+   ],
+   "alt": "Erreur selon les mois connus",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "image",
+   "title": "Les trimestres estimés suivent mal les vrais : corrélation de 0,44",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\04_trimestres_estimes_et_vrais.png",
+   "ratio": 0.5687,
+   "heading": "Désagrégation",
+   "bullets": [
+    "Le niveau est assez bien retrouvé",
+    "Les variations trimestrielles ne le sont pas",
+    "Prévision de l'inflation : 1,22 avec les trimestres estimés contre 1,14 sans",
+    "Aucun indicateur trimestriel d'activité pour la croissance"
+   ],
+   "alt": "Trimestres estimés et vrais",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "image",
+   "title": "Les projections du FMI sont dans nos fourchettes à 80 %, mais celles-ci sont larges",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\05_previsions_et_fmi.png",
+   "ratio": 0.5813,
+   "heading": "2025-2027",
+   "bullets": [
+    "Croissance : 6,2 % (de 4,3 à 8,7 %), FMI 7,0 % et 6,8 %",
+    "Inflation 2026 : 0,7 % avec 10 mois connus, FMI 0,8 %",
+    "Glissement annuel d'octobre 2026 : 2,5 %"
+   ],
+   "alt": "Prévisions et projections du FMI",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "image",
+   "title": "Fin 2027, le PIB diffère de 4,0 points entre les deux rythmes",
+   "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\06_scenarios_croissance.png",
+   "ratio": 0.5312,
+   "heading": "Scénarios",
+   "bullets": [
+    "Rythme depuis 2017 : 6,3 % par an",
+    "Retour à 1990-2016 : 4,4 % par an",
+    "Choc de +1 point chez les partenaires : environ +0,6 point au Bénin"
+   ],
+   "alt": "Scénarios de croissance",
+   "boxSize": 12,
+   "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
+  },
+  {
+   "type": "bullets",
+   "title": "Quatre recommandations",
+   "bullets": [
+    {
+     "text": "Cellule de conjoncture : garder la moyenne des 5 dernières années comme prévision de référence.",
+     "bold": true
+    },
+    {
+     "text": "Service des prix : ne pas annoncer de gain avant le 6e mois de l'année.",
+     "bold": true
+    },
+    {
+     "text": "Comptes nationaux : ne pas fabriquer de trimestres, produire de vrais indicateurs trimestriels.",
+     "bold": true
+    },
+    {
+     "text": "Direction du budget : bâtir le budget sur une fourchette de croissance, pas sur un point.",
+     "bold": true
+    }
+   ],
+   "source": "Le détail de chaque recommandation est dans la note et le rapport."
+  },
+  {
+   "type": "bullets",
+   "title": "Limites : ce que cette étude ne dit pas",
+   "bullets": [
+    "20 prévisions annuelles et 12 années avec prix mensuels : des écarts souvent à la limite",
+    "Données de l'édition actuelle, pas celles de l'époque",
+    "Prévisions passées du FMI non disponibles, donc non évaluées",
+    "Fourchettes à 2 et 3 ans tirées d'erreurs à un an : sous-estimées",
+    "Pas d'indicateur d'activité trimestriel pour le Bénin",
+    "Étude de cas fictive : aucune position officielle"
+   ],
+   "source": "Voir le rapport complet pour les tests et les tableaux."
+  }
+ ]
+}

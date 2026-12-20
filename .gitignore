@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+node_modules/
+livrables/_note_tmp/
+livrables/_rapport_tmp/
+~$*
+scripts/support/node_modules/
+data/get_data.log
+data/err_*.log
+data/raw/*.json
+data/clean/
+scripts/interdits_locaux.txt

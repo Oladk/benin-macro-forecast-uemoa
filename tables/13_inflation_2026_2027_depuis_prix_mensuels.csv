@@ -1,0 +1,3 @@
+"annee","p10","p25","mediane","p75","p90","methode"
+2026,0.45,0.57,0.7,0.83,0.95,"SARIMA mensuel (simulation)"
+2027,-2.01,-0.31,1.61,3.42,5.19,"SARIMA mensuel (simulation)"

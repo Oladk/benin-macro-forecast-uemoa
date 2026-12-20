@@ -1,0 +1,5 @@
+"methode","rmse","mae","biais","n"
+"Annuel : naïf",1.14,0.97,-0.06,12
+"Trimestres estimés (Chow-Lin)",1.22,1.02,0.48,12
+"Vrais trimestres",1.5,1.26,-0.3,12
+"Annuel : moyenne des 5 dernières",1.74,1.46,0.33,12

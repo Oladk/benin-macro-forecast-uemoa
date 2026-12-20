@@ -1,0 +1,4 @@
+"methode","rmse","mae","n"
+"Annuel : moyenne des 5 dernières",1.89,1.62,20
+"Annuel : naïf",2.11,1.78,20
+"Trimestres estimés (Denton)",3.49,2.96,20

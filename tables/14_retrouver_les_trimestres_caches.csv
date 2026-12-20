@@ -1,0 +1,6 @@
+"methode","rmse_niveau_dans_l_echantillon","correlation_croissance","rmse_croissance_points","rmse_niveau_extrapolation_2026","trimestres_extrapoles","rho"
+"Interpolation sans indicateur (Denton-Cholette)",0.962,0.326,1.347,NA,0,NA
+"Chow-Lin, indicateur partenaires",0.878,0.439,1.304,1.164,3,0.983
+"Fernández, indicateur partenaires",0.889,0.434,1.322,1.193,3,0
+"Litterman, indicateur partenaires",0.895,0.427,1.329,1.236,3,0.213
+"Chow-Lin, indicateur Nigeria",0.967,0.318,1.352,1.149,2,0.999
