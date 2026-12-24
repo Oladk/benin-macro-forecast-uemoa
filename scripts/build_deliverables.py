@@ -25,9 +25,9 @@ from livrables import EDGE, build_deck, build_memo  # noqa: E402
 
 T, FIG, OUT = ROOT / "tables", ROOT / "figures", ROOT / "livrables"
 OUT.mkdir(exist_ok=True)
-DATE = "20 décembre 2026"
+DATE = "24 décembre 2026"
 AUTHOR = "Ronald Oladé Dossou-Kohi"
-TO = "Cellule de conjoncture d'un ministère de l'Économie (mission fictive)"
+TO = "Toute personne qui prépare une prévision annuelle de croissance ou d'inflation"
 NB = [(" :", "\u00a0:"), (" ;", "\u00a0;"), (" ?", "\u00a0?"), (" %", "\u00a0%"), ("« ", "«\u00a0"), (" »", "\u00a0»")]
 MOINS = "\u2212"
 
@@ -94,7 +94,8 @@ def mm(meth, m):
     return mens[(mens.methode == meth) & (mens.mois_connus == m)].rmse.iloc[0]
 
 
-s0, s3, s6, s9 = (mm("SARIMA mensuel", m) for m in (0, 3, 6, 9))
+s0, s3, s6, s8, s9 = (mm("Prix au dernier niveau connu", m) for m in (0, 3, 6, 8, 9))
+p6, p8 = (mens[(mens.methode == "Prix au dernier niveau connu") & (mens.mois_connus == m)].p_contre_naif.iloc[0] for m in (6, 8))
 gl0, gl9 = mm("Glissement constant", 0), mm("Glissement constant", 9)
 a_naif12, a_m5_12 = mm("Annuel : naïf", 0), mm("Annuel : moyenne des 5 dernières", 0)
 dA = rd("14_retrouver_les_trimestres_caches.csv").set_index("methode")
@@ -119,15 +120,14 @@ def s_(var, annee, source):
     return syn[(syn.variable == var) & (syn.annee == annee) & syn.source.str.startswith(source)].iloc[0]
 
 
-gm = {a: s_("Croissance", a, "Moyenne") for a in (2025, 2026, 2027)}
-im_a = {a: s_("Inflation", a, "Moyenne") for a in (2025, 2026, 2027)}
+gm = {a: s_("Croissance", a, "Moyenne") for a in (2026, 2027)}
+im_a = {a: s_("Inflation", a, "Moyenne") for a in (2026, 2027)}
 im_m = {a: s_("Inflation", a, "Prix mensuels") for a in (2026, 2027)}
 fmi_g = {a: gm[a].fmi for a in gm}
 fmi_i = {a: im_a[a].fmi for a in im_a}
 cum_rythme, cum_retour, cum_fmi = sc_g["cumul 2026-2027"][0], sc_g["cumul 2026-2027"][1], sc_g["cumul 2026-2027"][2]
 g_ap, g_av = sc_g["2026"][0], sc_g["2026"][1]
 choc1 = sc_i.iloc[0]
-err_2025_annuel = im_a[2025].prevision - infl25_obs
 
 
 # ------------------------------------------------------------------ outils HTML
@@ -189,35 +189,34 @@ def to_pdf(html, pdf_path, work_name):
 
 # ------------------------------------------------------------------ textes communs
 TITRE = "Prévoir la croissance et l'inflation du Bénin : ce que valent les modèles, les prix mensuels et les trimestres estimés"
-BREF = (f"Sur 20 prévisions à un an (2005-2024), la méthode la plus précise est la plus simple : la moyenne des 5 dernières années, avec une erreur de {fr(g_m5)} point sur la croissance "
-        f"et de {fr(i_m5)} points sur l'inflation. Des prix mensuels réels réduisent l'erreur sur l'inflation de l'année à partir du 6e mois connu ({fr(s6)} point), pas avant. "
-        f"Des trimestres estimés à partir de données annuelles n'apportent rien de plus : ils viennent des mêmes chiffres.")
+BREF = (f"Sur 20 prévisions à un an (2005-2024), aucune méthode ne prévoit nettement mieux la croissance du Bénin qu'une simple moyenne des 5 dernières années (erreur de {fr(g_m5)} point). "
+        f"Pour l'inflation, les prix mensuels font nettement mieux que l'inflation de l'an dernier à partir de 8 mois connus : l'erreur tombe de {fr(a_naif12)} à {fr(s8)} point. "
+        f"Des trimestres estimés à partir de chiffres annuels n'améliorent pas la prévision.")
 
 CONSTATS = [
     ("Les modèles ne battent guère une moyenne simple.",
      f"Pour la croissance, aucune méthode n'est significativement meilleure que la prévision naïve ou que la moyenne depuis 1990 (le plus petit p du test de Diebold-Mariano est {fr(g_pmin, 2)}). "
      f"Pour l'inflation, la moyenne des 5 dernières années fait mieux que la prévision naïve ({fr(i_m5)} contre {fr(i_naif)} points, à la limite du significatif : p = {fr(i_p_naif, 2)}) et que la moyenne depuis 1990 ({fr(i_moy)} points, p = {fr(i_p_moy, 2)})."),
     ("Les prix mensuels aident, mais tard dans l'année.",
-     f"Erreur sur l'inflation de l'année : {fr(s0, 2)} point sans aucun mois connu, {fr(s6, 2)} avec 6 mois, {fr(s9, 2)} avec 9 mois. Avant le 6e mois, une prévision annuelle naïve ({fr(a_naif12, 2)}) fait mieux."),
-    ("Les trimestres estimés ne remplacent pas de vraies données trimestrielles.",
+     f"Erreur sur l'inflation de l'année : {fr(s0, 2)} point sans aucun mois connu, {fr(s6, 2)} avec 6 mois, {fr(s8, 2)} avec 8 mois, contre {fr(a_naif12, 2)} si l'on répète l'inflation de l'an dernier. Le gain est possible, pas prouvé, à 6 mois (p = {fr(p6, 2)}) et net à 8 mois (p = {fr(p8, 2)})."),
+    ("Les trimestres estimés n'améliorent pas la prévision.",
      f"Avec les vrais trimestres cachés, on mesure qu'ils sont retrouvés avec une corrélation de {fr(cl.correlation_croissance, 2)} seulement. Pour la croissance, sans indicateur trimestriel, l'erreur monte à {fr(rC.loc['Trimestres estimés (Denton)'].rmse)} points contre {fr(rC.loc['Annuel : moyenne des 5 dernières'].rmse)}."),
-    ("Les projections du FMI sont dans nos fourchettes, mais plus hautes pour la croissance.",
-     f"Croissance : {fr(gm[2026].prevision)} % par an (fourchette à 80 % : {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %), contre {fr(fmi_g[2026])} % et {fr(fmi_g[2027])} % pour le FMI en 2026 et 2027. "
+    ("Pour 2026 et 2027, la règle simple et le FMI donnent presque la même croissance.",
+     f"Croissance : {fr(gm[2026].prevision)} % par an (fourchette 2026 à 80 % : {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %), contre {fr(fmi_g[2026])} % et {fr(fmi_g[2027])} % pour le FMI en 2026 et 2027. "
      f"Inflation 2026 : {fr(im_m[2026].prevision)} %, avec dix mois de prix connus ; le FMI donne {fr(fmi_i[2026])} %."),
 ]
 RECO = [
-    ("Cellule de conjoncture : garder la moyenne des 5 dernières années comme prévision de référence.",
-     "Un modèle plus compliqué ne se publie que s'il fait mieux sur au moins 20 prévisions passées, avec une fourchette."),
-    ("Service des prix : ne pas annoncer de gain avant le 6e mois de l'année.",
-     f"Une fois six mois de prix publiés, donner l'inflation de l'année avec le modèle mensuel (erreur de {fr(s6)} point) ; avant, rester sur la prévision annuelle."),
-    ("Comptes nationaux : ne pas fabriquer de trimestres, produire de vrais indicateurs trimestriels.",
-     "Production, importations, recettes fiscales : un seul indicateur réel d'activité vaut mieux que des trimestres estimés."),
-    ("Direction du budget : bâtir le budget sur une fourchette de croissance, pas sur un point.",
+    ("Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette.",
+     "Un modèle plus compliqué ne la remplace que s'il fait nettement mieux sur les prévisions passées."),
+    ("Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision.",
+     f"Ensuite, supposer que les prix restent au dernier niveau connu (erreur de {fr(s8)} point). Avant, donner deux repères : l'inflation de l'an dernier et la moyenne des 5 dernières années."),
+    ("Trimestres : ne pas présenter des trimestres estimés comme des observations.",
+     "La BCEAO et l'INStaD publient de vrais chiffres trimestriels pour le Bénin. Les tester est la prochaine étape."),
+    ("Budget : partir d'une fourchette de croissance, pas d'un seul chiffre.",
      f"Entre le rythme depuis 2017 ({fr(g_ap)} %) et le retour à la moyenne de 1990-2016 ({fr(g_av)} %), le PIB de fin 2027 diffère de {fr(cum_rythme - cum_retour)} points."),
 ]
-BASE = ("Données publiques : FMI (annuel et prix mensuels du Bénin depuis 2008) et Banque mondiale, huit pays de l'UEMOA et le Nigeria. "
-        "Vingt prévisions à un an pour l'évaluation annuelle, douze années pour l'évaluation avec prix mensuels : les écarts entre méthodes sont souvent à la limite de ce qu'on peut affirmer. "
-        "Les chiffres du FMI sont ceux de l'édition actuelle, pas de celles de l'époque. Étude indépendante, sans lien avec une administration réelle.")
+BASE = ("Données publiques du FMI et de la Banque mondiale, édition actuelle, PIB en ancienne base. Vingt prévisions pour l'annuel, douze pour les prix mensuels : "
+        "peu pour départager des méthodes proches. Étude indépendante, sans lien avec une administration réelle.")
 
 
 # ------------------------------------------------------------------ rapport complet
@@ -270,14 +269,14 @@ def rapport():
     sec1 = f"""
 <h2 class="pb">1. La question et les données</h2>
 <h3>La question</h3>
-<p>Une cellule de conjoncture doit chaque année annoncer la croissance et l'inflation à venir. Elle se demande trois choses : quel modèle utiliser, si des prix mensuels ou des trimestres peuvent améliorer ses prévisions, et dans quelle fourchette placer sa prévision.</p>
+<p>Une équipe d'économistes (cas fictif) doit chaque année annoncer la croissance et l'inflation à venir. Elle se demande trois choses : quel modèle utiliser, si des prix mensuels ou des trimestres peuvent améliorer ses prévisions, et dans quelle fourchette placer sa prévision.</p>
 <h3>Ce qu'on a cherché, et ce qu'on a trouvé</h3>
 <ul>
 <li><b>Annuel (FMI et Banque mondiale).</b> Croissance et inflation de 1990 à 2024, soit 35 années. Les huit pays de l'UEMOA et le Nigeria. C'est peu pour estimer un modèle.</li>
 <li><b>Prix mensuels (FMI, base CPI).</b> Un indice des prix du Bénin existe chaque mois de janvier 2008 à octobre 2026, sans aucune lacune (226 mois). Les prix des huit pays de l'UEMOA et du Nigeria sont aussi disponibles, à partir de 1997 à 2010 selon les pays.</li>
-<li><b>PIB trimestriel : introuvable.</b> Aucun PIB trimestriel du Bénin n'est disponible en libre accès, ni aucun indicateur d'activité mensuel ou trimestriel (production, importations, recettes). Les trimestres de croissance devraient donc être estimés, ce que l'étude teste.</li>
+<li><b>PIB trimestriel : publié, mais non utilisé ici.</b> La BCEAO (Bulletin trimestriel des statistiques) donne la croissance trimestrielle du Bénin : 6,9 % puis 6,6 % aux deux premiers trimestres de 2026. Elle donne aussi la production industrielle. L'INStaD publie des comptes trimestriels. L'étude teste seulement des trimestres estimés.</li>
 </ul>
-<p>Les données sont observées jusqu'en 2024 pour l'annuel. Le FMI donne 2025 comme estimation et 2026 et suivants comme projections : elles servent de point de comparaison et ne sont jamais utilisées pour estimer un modèle. Les prix mensuels, eux, sont observés jusqu'en octobre 2026. Les fichiers bruts sont dans <code>data/raw/</code>, jamais modifiés, avec leur empreinte SHA-256.</p>
+<p>L'évaluation va jusqu'en 2024. Les prévisions 2026-2027 partent de 2025, dont la valeur est aussi publiée par la Banque mondiale. Les valeurs du FMI pour 2026 et après sont des projections : elles servent de point de comparaison et ne sont jamais utilisées pour estimer un modèle. Les prix mensuels, eux, sont observés jusqu'en octobre 2026. Les fichiers bruts sont dans <code>data/raw/</code>, jamais modifiés, avec leur empreinte SHA-256.</p>
 <h3>Deux séries d'inflation qui ne se superposent pas toujours</h3>
 <p>L'inflation annuelle calculée à partir des prix mensuels (moyenne de l'indice d'une année sur l'autre) et celle publiée par le FMI diffèrent de plus d'un demi-point pour {len(ecart_src)} années sur 17 : {ecart_txt}. Pour le reste, elles s'accordent. L'évaluation annuelle utilise la série du FMI (comme l'étude précédente) ; l'évaluation mensuelle utilise celle des prix mensuels, pour que les méthodes soient comparées à la même cible.</p>"""
 
@@ -288,7 +287,7 @@ def rapport():
 <li><b>Méthodes volontairement simples.</b> Naïf (la dernière valeur), moyenne depuis 1990, moyenne des 5 dernières années, AR(1) (la valeur de l'an dernier pèse sur celle de cette année), ARIMA choisi par le critère BIC, AR(1) avec l'inflation des partenaires, et la moyenne de trois d'entre elles (« combinaison »). Avec 35 années, un modèle plus riche ne se justifie pas.</li>
 <li><b>Mesure d'erreur.</b> L'erreur quadratique moyenne (RMSE) en points de pourcentage : plus elle est petite, mieux c'est. Les grosses erreurs y pèsent plus. On donne aussi l'erreur absolue moyenne et le biais (prévision trop haute ou trop basse en moyenne).</li>
 <li><b>Test de Diebold-Mariano.</b> Il dit si l'écart d'erreur entre deux méthodes est assez net pour ne pas venir du hasard (correction de Harvey, Leybourne et Newbold, utile avec peu de prévisions).</li>
-<li><b>Prix mensuels.</b> À chaque début de trimestre d'une année passée, on prévoit l'inflation de l'année avec les mois déjà connus, par un modèle saisonnier (SARIMA sur le logarithme de l'indice) ou en gardant le glissement annuel du dernier mois connu.</li>
+<li><b>Prix mensuels.</b> Pour 0 à 11 mois connus d'une année passée, on prévoit l'inflation de l'année avec les mois déjà connus, de deux façons : les prix restent au dernier niveau connu, ou leur hausse sur un an reste celle du dernier mois connu. Un modèle SARIMA choisi automatiquement donnait exactement la première règle (marche aléatoire).</li>
 <li><b>Désagrégation temporelle.</b> C'est la technique qui passe d'une série annuelle à une série trimestrielle, avec ou sans indicateur trimestriel (Denton-Cholette, Chow-Lin, Fernández, Litterman, par le paquet R <code>tempdisagg</code>). Ses trimestres sont des estimations : ils n'ajoutent pas d'information, et 120 trimestres estimés ne valent pas 120 observations.</li>
 <li><b>Fourchettes.</b> Les intervalles à 50 % et 80 % viennent des erreurs passées de la méthode, pas d'une formule : ils disent ce qui s'est réellement passé.</li>
 </ul>"""
@@ -305,7 +304,7 @@ def rapport():
 
 <h3>3.2 Prix mensuels : un vrai gain, mais seulement quand l'année est bien avancée</h3>
 {fig('03_mois_connus_et_erreur.png', "Figure 3. Erreur sur l'inflation de l'année, selon le nombre de mois connus.")}
-<p>Sans aucun mois connu, le modèle mensuel ne fait pas mieux qu'une simple prévision annuelle naïve ({fr(s0, 2)} contre {fr(a_naif12, 2)} point). Avec 3 mois, l'erreur reste de {fr(s3, 2)} point. Avec 6 mois, elle tombe à {fr(s6, 2)} point, et à {fr(s9, 2)} avec 9 mois. Le modèle mensuel est meilleur que le glissement annuel conservé les premiers mois ({fr(s0, 2)} contre {fr(gl0, 2)} sans mois connu), puis les deux se rejoignent ({fr(s9, 2)} contre {fr(gl9, 2)} à 9 mois). <b>Les prix mensuels améliorent surtout ce qu'on sait déjà : plus on connaît de mois, moins il reste à prévoir.</b></p>
+<p>Sans aucun mois connu, la règle mensuelle ne fait pas mieux qu'une simple prévision annuelle naïve ({fr(s0, 2)} contre {fr(a_naif12, 2)} point). Avec 3 mois, l'erreur reste de {fr(s3, 2)} point. Avec 6 mois, elle tombe à {fr(s6, 2)} point, et à {fr(s9, 2)} avec 9 mois. Garder les prix au dernier niveau est meilleur que garder leur hausse sur un an les premiers mois ({fr(s0, 2)} contre {fr(gl0, 2)} sans mois connu), puis les deux se rejoignent ({fr(s9, 2)} contre {fr(gl9, 2)} à 9 mois). <b>Les prix mensuels améliorent surtout ce qu'on sait déjà : plus on connaît de mois, moins il reste à prévoir.</b></p>
 <p>Un résultat à noter : sur ces 12 années (2014-2025), la prévision annuelle naïve ({fr(a_naif12, 2)}) fait mieux que la moyenne des 5 dernières ({fr(a_m5_12, 2)}), alors que c'était l'inverse sur 2005-2024. Le classement des méthodes dépend de la période : un argument de plus pour ne pas se fier à un seul modèle.</p>
 {t_mens}
 
@@ -318,16 +317,16 @@ def rapport():
 {t_B}
 {t_dm}
 <p>Les trimestres estimés ({fr(rB.loc['Trimestres estimés (Chow-Lin)'].rmse, 2)}) ne font pas mieux que l'annuel naïf ({fr(rB.loc['Annuel : naïf'].rmse, 2)}). Les vrais trimestres non plus ({fr(rB.loc['Vrais trimestres'].rmse, 2)}) tant qu'aucun mois de l'année n'est connu : l'intérêt des données mensuelles vient des mois de l'année en cours (point 3.2), pas du nombre d'observations. Aucune de ces différences n'est significative avec 12 années. <b>Un trimestre estimé n'est pas une observation de plus.</b></p>
-<p><b>Et pour la croissance ?</b> Il n'existe pas d'indicateur trimestriel d'activité du Bénin en libre accès. On ne peut donc faire qu'une interpolation sans indicateur (Denton-Cholette), qui lisse l'annuel.</p>
+<p><b>Et pour la croissance ?</b> Des chiffres trimestriels existent (BCEAO, INStaD), mais ils ne sont pas utilisés ici. On teste donc seulement une interpolation sans indicateur (Denton-Cholette), qui lisse l'annuel.</p>
 {t_C}
-<p>Les trimestres lissés font nettement moins bien que la moyenne des 5 dernières années ({fr(rC.loc['Trimestres estimés (Denton)'].rmse, 2)} contre {fr(rC.loc['Annuel : moyenne des 5 dernières'].rmse, 2)} point). Sans information trimestrielle réelle, la désagrégation de la croissance n'a rien à offrir.</p>"""
+<p>Les trimestres lissés font nettement moins bien que la moyenne des 5 dernières années ({fr(rC.loc['Trimestres estimés (Denton)'].rmse, 2)} contre {fr(rC.loc['Annuel : moyenne des 5 dernières'].rmse, 2)} point). Sans information trimestrielle réelle, cette technique n'aide pas à prévoir la croissance.</p>"""
 
     sec4 = f"""
-<h2 class="pb">3.4 Prévisions 2025-2027 et comparaison avec le FMI</h2>
+<h2 class="pb">3.4 Prévisions 2026-2027 et comparaison avec le FMI</h2>
 {fig('05_previsions_et_fmi.png', 'Figure 5. Croissance et inflation du Bénin : historique, prévisions avec fourchettes et projections du FMI.')}
 {t_syn}
-<p><b>Croissance.</b> La moyenne des 5 dernières années donne {fr(gm[2026].prevision)} % par an, avec une fourchette à 80 % de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %. Les valeurs du FMI ({fr(fmi_g[2025])} % en 2025, {fr(fmi_g[2026])} % en 2026 et {fr(fmi_g[2027])} % en 2027) sont dans cette fourchette, dans sa moitié haute. La fourchette est la même pour les trois années : elle vient d'erreurs à un an et sous-estime l'incertitude à deux et trois ans.</p>
-<p><b>Inflation.</b> 2025 se connaît maintenant : {fr(infl25_obs)} %. Notre prévision annuelle, faite avec les données jusqu'en 2024, donnait {fr(im_a[2025].prevision)} %, soit {fr(err_2025_annuel)} point de trop, ce qui est dans l'ordre de grandeur des erreurs passées. Pour 2026, avec dix mois de prix connus, le modèle mensuel donne {fr(im_m[2026].prevision)} % (fourchette à 80 % : {fr(im_m[2026].bas80, 2)} à {fr(im_m[2026].haut80, 2)} %), très près des {fr(fmi_i[2026])} % du FMI. Le glissement annuel d'octobre 2026 est de {fr(gliss_oct26)} % : il est plus haut que la moyenne de l'année, ce qui laisse attendre une inflation plus forte en 2027. Pour 2027, le modèle mensuel donne {fr(im_m[2027].prevision)} %, mais avec une fourchette très large ({fr(im_m[2027].bas80, 1)} à {fr(im_m[2027].haut80, 1)} %) : à un an d'horizon, les prix mensuels n'apportent presque plus rien.</p>
+<p><b>Croissance.</b> La moyenne des 5 dernières années donne {fr(gm[2026].prevision)} % par an, avec une fourchette à 80 % de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %. Le FMI donne {fr(fmi_g[2026])} % en 2026 et {fr(fmi_g[2027])} % en 2027 : presque la même chose. La fourchette de 2026 vient des erreurs à un an, celle de 2027 des erreurs à deux ans. Refaite année par année avec les seules erreurs déjà connues, la fourchette à 80 % a contenu la vraie croissance 11 à 13 fois sur 15, selon les années d'erreurs prises en compte.</p>
+<p><b>Inflation.</b> 2025 se connaît maintenant : {fr(infl25_obs)} %. Pour 2026, avec dix mois de prix connus, un modèle mensuel donne {fr(im_m[2026].prevision)} % (fourchette à 80 % : {fr(im_m[2026].bas80, 2)} à {fr(im_m[2026].haut80, 2)} %), très près des {fr(fmi_i[2026])} % du FMI. Le glissement annuel d'octobre 2026 est de {fr(gliss_oct26)} % : il est plus haut que la moyenne de l'année, ce qui laisse attendre une inflation plus forte en 2027. Pour 2027, le modèle mensuel donne {fr(im_m[2027].prevision)} %, mais avec une fourchette très large ({fr(im_m[2027].bas80, 1)} à {fr(im_m[2027].haut80, 1)} %) : à un an d'horizon, les prix mensuels n'apportent presque plus rien.</p>
 
 <h3>3.5 Scénarios</h3>
 <p>Un scénario n'est pas une prévision : il dit ce qui arriverait si une hypothèse se vérifiait, sans dire laquelle est la plus probable.</p>
@@ -344,10 +343,11 @@ def rapport():
 <ul>
 <li><b>Peu de prévisions.</b> 20 prévisions annuelles et 12 années avec prix mensuels : les écarts entre méthodes sont souvent à la limite de ce qu'on peut affirmer.</li>
 <li><b>Données non datées de l'époque.</b> Les valeurs sont celles de l'édition actuelle. Une vraie évaluation « en temps réel » demanderait les éditions anciennes, qui ne sont pas disponibles ici.</li>
-<li><b>Les prévisions du FMI ne sont pas évaluées.</b> Les projections passées n'étant pas disponibles, on compare seulement les valeurs de l'édition actuelle à nos fourchettes.</li>
-<li><b>Fourchettes à plusieurs années.</b> Elles sont tirées d'erreurs à un an. Pour 2026 et 2027 en croissance, l'incertitude réelle est plus grande.</li>
+<li><b>Les prévisions du FMI ne sont pas évaluées.</b> Les anciennes éditions existent, mais elles ne sont pas utilisées ici : on compare seulement les valeurs de l'édition actuelle à nos fourchettes.</li>
+<li><b>Fourchettes à plusieurs années.</b> Celle de 2026 vient des erreurs passées à un an, celle de 2027 des erreurs à deux ans. Avec si peu d'années, elles restent approximatives.</li>
 <li><b>Une seule inflation de référence selon l'évaluation.</b> L'annuel utilise la série du FMI, le mensuel celle des prix ; elles diffèrent de plus d'un demi-point pour {len(ecart_src)} années sur 17.</li>
-<li><b>Pas d'indicateur d'activité trimestriel.</b> La croissance ne peut pas être prévue avec des données plus fréquentes : c'est la limite principale de l'étude, et la première recommandation pour les statistiques nationales.</li>
+<li><b>Vrais trimestres non utilisés.</b> La BCEAO et l'INStaD publient des chiffres trimestriels d'activité pour le Bénin. Ne pas les avoir testés est la limite principale de l'étude.</li>
+<li><b>PIB en ancienne base.</b> En juin 2026, l'INStaD a revu le PIB de 2023 en hausse de 25,2 % (nouvelle base 2023). Les données du FMI utilisées ici sont encore dans l'ancienne base. Cela change le niveau du PIB. Les taux de croissance passés pourront être révisés.</li>
 <li><b>Scénarios.</b> Ils sont illustratifs. Aucun ne dit pourquoi la croissance a changé de rythme.</li>
 <li><b>Étude de cas.</b> Le lecteur est fictif. Rien ici n'est une position officielle.</li>
 </ul>
@@ -406,26 +406,26 @@ def deck():
          "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."},
         {"type": "process", "title": nb("Comment on juge une prévision"), "hSize": 13, "tSize": 11,
          "steps": nb([{"h": "Prévoir sans tricher", "t": "Pour chaque année de 2005 à 2024, on prévoit avec les seules données connues l'année d'avant."},
-                      {"h": "Comparer", "t": "Sept méthodes simples. Erreur moyenne en points de pourcentage."},
+                      {"h": "Comparer", "t": "Six méthodes simples et une combinaison ; l'une d'elles (ARIMA) revient à la moyenne depuis 1990. Erreur moyenne en points de pourcentage."},
                       {"h": "Tester", "t": "Le test de Diebold-Mariano dit si un écart est assez net pour ne pas venir du hasard.", "focus": True},
                       {"h": "Fourchettes", "t": "Elles viennent des erreurs passées de la méthode, pas d'une formule."}])},
         img("01_erreurs_methodes_annuelles.png", f"La moyenne des 5 dernières années est la plus précise, de peu : {fr(g_m5)} point sur la croissance", "Ce qu'il faut retenir",
             [f"Croissance : aucune méthode n'est significativement meilleure (plus petit p : {fr(g_pmin, 2)})", f"Inflation : {fr(i_m5)} point contre {fr(i_naif)} pour le naïf", "1994 fausse les modèles longs"], "Erreur de chaque méthode annuelle"),
         img("02_prevu_contre_realise.png", "La prévision reste près du niveau moyen et ne voit pas les à-coups", "Prévu et réalisé",
             ["Barres : valeur réalisée", "Ligne : prévision faite un an plus tôt", "Les erreurs viennent surtout de la variabilité courante"], "Prévu contre réalisé"),
-        img("03_mois_connus_et_erreur.png", f"Les prix mensuels n'aident vraiment qu'à partir du 6e mois : de {fr(s0)} à {fr(s9)} point", "Mois connus",
-            [f"0 mois : {fr(s0, 2)}", f"6 mois : {fr(s6, 2)}", f"9 mois : {fr(s9, 2)}", f"Prévision annuelle naïve : {fr(a_naif12, 2)}"], "Erreur selon les mois connus"),
+        img("03_mois_connus_et_erreur.png", f"Les prix mensuels aident nettement à partir de 8 mois connus : {fr(s8)} point d'erreur", "Mois connus",
+            [f"0 mois : {fr(s0, 2)}", f"6 mois : {fr(s6, 2)}", f"8 mois : {fr(s8, 2)}", f"Prévision annuelle naïve : {fr(a_naif12, 2)}"], "Erreur selon les mois connus"),
         img("04_trimestres_estimes_et_vrais.png", f"Les trimestres estimés suivent mal les vrais : corrélation de {fr(cl.correlation_croissance, 2)}", "Désagrégation",
-            ["Le niveau est assez bien retrouvé", "Les variations trimestrielles ne le sont pas", f"Prévision de l'inflation : {fr(rB.loc['Trimestres estimés (Chow-Lin)'].rmse, 2)} avec les trimestres estimés contre {fr(rB.loc['Annuel : naïf'].rmse, 2)} sans", "Aucun indicateur trimestriel d'activité pour la croissance"], "Trimestres estimés et vrais"),
-        img("05_previsions_et_fmi.png", "Les projections du FMI sont dans nos fourchettes à 80 %, mais celles-ci sont larges", "2025-2027",
+            ["Le niveau est assez bien retrouvé", "Les variations trimestrielles ne le sont pas", f"Prévision de l'inflation : {fr(rB.loc['Trimestres estimés (Chow-Lin)'].rmse, 2)} avec les trimestres estimés contre {fr(rB.loc['Annuel : naïf'].rmse, 2)} sans", "Vrais trimestres publiés (BCEAO, INStaD), non utilisés ici"], "Trimestres estimés et vrais"),
+        img("05_previsions_et_fmi.png", "Les projections du FMI sont dans nos fourchettes à 80 %, mais celles-ci sont larges", "2026-2027",
             [f"Croissance : {fr(gm[2026].prevision)} % (de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %), FMI {fr(fmi_g[2026])} % et {fr(fmi_g[2027])} %", f"Inflation 2026 : {fr(im_m[2026].prevision)} % avec 10 mois connus, FMI {fr(fmi_i[2026])} %", f"Glissement annuel d'octobre 2026 : {fr(gliss_oct26)} %"], "Prévisions et projections du FMI"),
         img("06_scenarios_croissance.png", f"Fin 2027, le PIB diffère de {fr(cum_rythme - cum_retour)} points entre les deux rythmes", "Scénarios",
             [f"Rythme depuis 2017 : {fr(g_ap)} % par an", f"Retour à 1990-2016 : {fr(g_av)} % par an", f"Choc de +1 point chez les partenaires : environ +{fr(choc1.effet_sur_le_benin, 1)} point au Bénin"], "Scénarios de croissance"),
         {"type": "bullets", "title": nb("Quatre recommandations"), "bullets": nb([{"text": t, "bold": True} for t, x in RECO]),
          "source": "Le détail de chaque recommandation est dans la note et le rapport."},
         {"type": "bullets", "title": nb("Limites : ce que cette étude ne dit pas"),
-         "bullets": nb(["20 prévisions annuelles et 12 années avec prix mensuels : des écarts souvent à la limite", "Données de l'édition actuelle, pas celles de l'époque", "Prévisions passées du FMI non disponibles, donc non évaluées",
-                        "Fourchettes à 2 et 3 ans tirées d'erreurs à un an : sous-estimées", "Pas d'indicateur d'activité trimestriel pour le Bénin", "Étude de cas fictive : aucune position officielle"]),
+         "bullets": nb(["20 prévisions annuelles et 12 années avec prix mensuels : des écarts souvent à la limite", "Données de l'édition actuelle, pas celles de l'époque", "Anciennes prévisions du FMI : elles existent, mais ne sont pas évaluées ici",
+                        "PIB en ancienne base : +25,2 % sur 2023 depuis juin 2026", "Vrais trimestres (BCEAO, INStaD) non utilisés", "Étude de cas fictive : aucune position officielle"]),
          "source": "Voir le rapport complet pour les tests et les tableaux."},
     ]
     spec = {"meta": {"title": nb(TITRE), "author": AUTHOR, "footer": nb("Prévisions macroéconomiques du Bénin | Données réelles et publiques | Étude de cas")}, "slides": sl}

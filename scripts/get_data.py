@@ -39,15 +39,15 @@ WEO = {
 
 
 # Indice mensuel des prix à la consommation (tous produits), base de données CPI du FMI (api.imf.org)
-CPI_URL = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/{pays}.CPI._T.IX.M?format=sdmx-json"
+CPI_URL = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/{pays}.CPI._T.IX.M"
 
 
 def fetch(url, tries=5):
     """Télécharge avec curl (plus fiable que urllib avec ces deux serveurs)."""
     for k in range(tries):
-        r = subprocess.run(["curl", "-s", "-L", "-m", "90", "-w", "%{http_code}", url], capture_output=True)
+        r = subprocess.run(["curl", "-s", "-L", "-m", "90", "-H", "Accept: application/json", "-w", "%{http_code}", url], capture_output=True)
         body, code = r.stdout[:-3], r.stdout[-3:]
-        if code == b"200" and body:
+        if code == b"200" and body.lstrip()[:1] in (b"{", b"["):
             return body
         print("  nouvel essai", k + 1, code)
         time.sleep(5 * (k + 1))

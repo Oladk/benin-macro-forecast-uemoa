@@ -5,7 +5,7 @@ suppressPackageStartupMessages({ library(sandwich); library(lmtest) })
 
 p <- read.csv(file.path(CLEAN, "panel_annuel.csv"))
 fmi <- p |> filter(pays == "BEN", annee >= 2025, annee <= 2027) |> transmute(annee, Croissance = croissance_weo, Inflation = inflation_weo)
-pa <- read.csv(file.path(TAB, "11_previsions_annuelles_2025_2027.csv")) |> filter(methode == "Moyenne des 5 dernières") |>
+pa <- read.csv(file.path(TAB, "11_previsions_annuelles_2026_2027.csv")) |> filter(methode == "Moyenne des 5 dernières") |>
   transmute(variable, annee, source = "Moyenne des 5 dernières années (données annuelles)", prevision, bas80, haut80, bas50, haut50)
 mens <- read.csv(file.path(TAB, "13_inflation_2026_2027_depuis_prix_mensuels.csv")) |>
   transmute(variable = "Inflation", annee, source = "Prix mensuels, modèle SARIMA", prevision = mediane, bas80 = p10, haut80 = p90, bas50 = p25, haut50 = p75)

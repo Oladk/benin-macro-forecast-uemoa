@@ -14,13 +14,13 @@ Produit par `scripts/check_results.py`. Les chiffres clés sont recalculés en P
 | Inflation : la meilleure méthode est la moyenne des 5 dernières | Moyenne des 5 dernières | Moyenne des 5 dernières | OK |
 | Croissance, Annuel : moyenne des 5 dernières : même erreur dans les deux scripts R | 1.89 | 1.89 | OK |
 | Croissance, Annuel : naïf : même erreur dans les deux scripts R | 2.11 | 2.11 | OK |
-| Prévision de croissance 2026 = moyenne 2020-2024 (observé seulement) | 6.24 | 6.24 | OK |
+| Prévision de croissance 2026 = moyenne 2021-2025 | 7.10 | 7.10 | OK |
 | Inflation annuelle tirée des prix mensuels, 2009-2025 (écart maximal, points) | < 0,01 | 0.0047 | OK |
 | Glissement annuel conservé, 0 mois connus : erreur recalculée (12 années) | 2.01 | 2.01 | OK |
 | Glissement annuel conservé, 6 mois connus : erreur recalculée (12 années) | 0.88 | 0.88 | OK |
 | Glissement annuel conservé, 9 mois connus : erreur recalculée (12 années) | 0.45 | 0.45 | OK |
 | Prévision annuelle naïve (inflation tirée des prix mensuels) : erreur recalculée | 1.14 | 1.14 | OK |
-| Plus on connaît de mois, moins l'erreur du modèle mensuel est grande | 0 mois > 3 > 6 > 9 | 1.53 > 1.33 > 0.78 > 0.43 | OK |
+| Plus on connaît de mois, moins l'erreur est grande (prix au dernier niveau connu) | 0 mois > 3 > 6 > 9 | 1.53 > 1.33 > 0.78 > 0.43 | OK |
 | Chow-Lin : la moyenne annuelle des trimestres estimés égale la moyenne des vrais (écart maximal, points d'indice) | < 0,001 | 0.00000 | OK |
 | Chow-Lin : corrélation des variations trimestrielles recalculée | 0.44 | 0.44 | OK |
 | Scénario d'inflation : coefficient des partenaires recalculé | 0.578 | 0.578 | OK |
@@ -32,7 +32,7 @@ Produit par `scripts/check_results.py`. Les chiffres clés sont recalculés en P
 | Excel : lignes des données brutes mensuelles = fichier source | 2332 | 2332 | OK |
 | Excel : formules vivantes dans « Scénarios » | au moins 15 | 18 | OK |
 | Note : une seule page | 1 | 1 | OK |
-| Rapport : présent, plus de 10 pages | > 10 | 14 | OK |
+| Rapport : présent, plus de 10 pages | > 10 | 15 | OK |
 | Figures : six fichiers | 6 | 6 | OK |
 | Aucun tiret long dans le code, les tableaux et les textes | 0 fichier | 0 fichier(s) [] | OK |
 | Aucun adresse e-mail dans le code, les tableaux et les textes | 0 fichier | 0 fichier(s) [] | OK |

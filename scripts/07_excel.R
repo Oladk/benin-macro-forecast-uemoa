@@ -34,7 +34,7 @@ ajoute("Prévu et réalisé annuels", read.csv(file.path(TAB, "10c_ecarts_previs
 ajoute("Erreurs avec prix mensuels", read.csv(file.path(TAB, "12c_erreurs_inflation_selon_les_mois_connus.csv")))
 ajoute("Trimestres retrouvés", read.csv(file.path(TAB, "14_retrouver_les_trimestres_caches.csv")))
 ajoute("Trimestres et prévision", read.csv(file.path(TAB, "15b_erreurs_trimestres_estimes_ou_vrais.csv")))
-ajoute("Prévisions 2025-2027", read.csv(file.path(TAB, "17_synthese_previsions_et_projections_fmi.csv")))
+ajoute("Prévisions 2026-2027", read.csv(file.path(TAB, "17_synthese_previsions_et_projections_fmi.csv")))
 
 # Feuille Scénarios avec formules
 addWorksheet(wb, "Scénarios", gridLines = FALSE)

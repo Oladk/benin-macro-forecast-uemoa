@@ -9,7 +9,7 @@
    "type": "title",
    "title": "Prévoir la croissance et l'inflation du Bénin : que valent les modèles ?",
    "subtitle": "Prévisions annuelles, prix mensuels, trimestres estimés et scénarios, de 2005 à 2027",
-   "note": "Pour : Cellule de conjoncture d'un ministère de l'Économie (mission fictive). Données réelles et publiques. 20 décembre 2026."
+   "note": "Pour : Toute personne qui prépare une prévision annuelle de croissance ou d'inflation. Données réelles et publiques. 24 décembre 2026."
   },
   {
    "type": "stats",
@@ -51,7 +51,7 @@
     },
     {
      "h": "Comparer",
-     "t": "Sept méthodes simples. Erreur moyenne en points de pourcentage."
+     "t": "Six méthodes simples et une combinaison ; l'une d'elles (ARIMA) revient à la moyenne depuis 1990. Erreur moyenne en points de pourcentage."
     },
     {
      "h": "Tester",
@@ -96,14 +96,14 @@
   },
   {
    "type": "image",
-   "title": "Les prix mensuels n'aident vraiment qu'à partir du 6e mois : de 1,5 à 0,4 point",
+   "title": "Les prix mensuels aident nettement à partir de 8 mois connus : 0,4 point d'erreur",
    "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\03_mois_connus_et_erreur.png",
    "ratio": 0.5563,
    "heading": "Mois connus",
    "bullets": [
     "0 mois : 1,53",
     "6 mois : 0,78",
-    "9 mois : 0,43",
+    "8 mois : 0,36",
     "Prévision annuelle naïve : 1,14"
    ],
    "alt": "Erreur selon les mois connus",
@@ -120,7 +120,7 @@
     "Le niveau est assez bien retrouvé",
     "Les variations trimestrielles ne le sont pas",
     "Prévision de l'inflation : 1,22 avec les trimestres estimés contre 1,14 sans",
-    "Aucun indicateur trimestriel d'activité pour la croissance"
+    "Vrais trimestres publiés (BCEAO, INStaD), non utilisés ici"
    ],
    "alt": "Trimestres estimés et vrais",
    "boxSize": 12,
@@ -131,9 +131,9 @@
    "title": "Les projections du FMI sont dans nos fourchettes à 80 %, mais celles-ci sont larges",
    "image": "D:\\Projets\\10_Portfolio\\etudes_de_cas\\benin-macro-forecast-uemoa\\figures\\05_previsions_et_fmi.png",
    "ratio": 0.5813,
-   "heading": "2025-2027",
+   "heading": "2026-2027",
    "bullets": [
-    "Croissance : 6,2 % (de 4,3 à 8,7 %), FMI 7,0 % et 6,8 %",
+    "Croissance : 7,1 % (de 5,1 à 9,5 %), FMI 7,0 % et 6,8 %",
     "Inflation 2026 : 0,7 % avec 10 mois connus, FMI 0,8 %",
     "Glissement annuel d'octobre 2026 : 2,5 %"
    ],
@@ -161,19 +161,19 @@
    "title": "Quatre recommandations",
    "bullets": [
     {
-     "text": "Cellule de conjoncture : garder la moyenne des 5 dernières années comme prévision de référence.",
+     "text": "Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette.",
      "bold": true
     },
     {
-     "text": "Service des prix : ne pas annoncer de gain avant le 6e mois de l'année.",
+     "text": "Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision.",
      "bold": true
     },
     {
-     "text": "Comptes nationaux : ne pas fabriquer de trimestres, produire de vrais indicateurs trimestriels.",
+     "text": "Trimestres : ne pas présenter des trimestres estimés comme des observations.",
      "bold": true
     },
     {
-     "text": "Direction du budget : bâtir le budget sur une fourchette de croissance, pas sur un point.",
+     "text": "Budget : partir d'une fourchette de croissance, pas d'un seul chiffre.",
      "bold": true
     }
    ],
@@ -185,9 +185,9 @@
    "bullets": [
     "20 prévisions annuelles et 12 années avec prix mensuels : des écarts souvent à la limite",
     "Données de l'édition actuelle, pas celles de l'époque",
-    "Prévisions passées du FMI non disponibles, donc non évaluées",
-    "Fourchettes à 2 et 3 ans tirées d'erreurs à un an : sous-estimées",
-    "Pas d'indicateur d'activité trimestriel pour le Bénin",
+    "Anciennes prévisions du FMI : elles existent, mais ne sont pas évaluées ici",
+    "PIB en ancienne base : +25,2 % sur 2023 depuis juin 2026",
+    "Vrais trimestres (BCEAO, INStaD) non utilisés",
     "Étude de cas fictive : aucune position officielle"
    ],
    "source": "Voir le rapport complet pour les tests et les tableaux."

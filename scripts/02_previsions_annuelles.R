@@ -80,21 +80,24 @@ chocs <- tout |> filter(methode == "Combinaison") |> mutate(periode = case_when(
 write.csv(chocs, file.path(TAB, "10d_erreurs_selon_les_periodes.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 print(chocs)
 
-# ---------- Prévisions pour 2025, 2026 et 2027 avec les données annuelles jusqu'en 2024 ----------
+# ---------- Prévisions pour 2026 et 2027 avec les données annuelles jusqu'en 2025 ----------
 # Modèle retenu : moyenne des 5 dernières années (la plus faible erreur pour les deux variables). Fourchettes = erreurs observées hors échantillon.
 proj <- function(var, nom) {
-  y <- ben[[var]]
-  f <- list("Moyenne des 5 dernières" = rep(mean(tail(y, 5)), 3), "Moyenne depuis 1990" = rep(mean(y), 3),
-            "AR(1)" = as.numeric(forecast(Arima(y, order = c(1, 0, 0)), h = 3)$mean),
-            "ARIMA choisi (BIC)" = as.numeric(forecast(auto.arima(y, ic = "bic", max.p = 2, max.q = 1, max.d = 1, stepwise = FALSE, approximation = FALSE), h = 3)$mean))
+  d25 <- p |> filter(pays == "BEN", annee >= DEB, annee <= 2025) |> arrange(annee)
+  y <- d25[[var]]                                  # 2025 inclus : valeur publiée aussi par la Banque mondiale
+  f <- list("Moyenne des 5 dernières" = rep(mean(tail(y, 5)), 2), "Moyenne depuis 1990" = rep(mean(y), 2),
+            "AR(1)" = as.numeric(forecast(Arima(y, order = c(1, 0, 0)), h = 2)$mean),
+            "ARIMA choisi (BIC)" = as.numeric(forecast(auto.arima(y, ic = "bic", max.p = 2, max.q = 1, max.d = 1, stepwise = FALSE, approximation = FALSE), h = 2)$mean))
   f[["Combinaison"]] <- (f[["Moyenne des 5 dernières"]] + f[["AR(1)"]] + f[["ARIMA choisi (BIC)"]]) / 3
-  e <- tout |> filter(variable == nom, methode == "Moyenne des 5 dernières") |> pull(erreur)
-  q <- quantile(e, c(0.1, 0.25, 0.75, 0.9), names = FALSE)    # erreur = prévision - réalisé, donc l'intervalle est prévision - quantile
-  b <- bind_rows(lapply(names(f), function(m) data.frame(variable = nom, methode = m, annee = 2025:2027, prevision = f[[m]])))
-  b |> mutate(bas80 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[4], NA), bas50 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[3], NA),
-              haut50 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[2], NA), haut80 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[1], NA))
+  # erreurs passées à 1 an (pour 2026) et à 2 ans (pour 2027), cibles 2005-2024
+  v <- setNames(y, d25$annee)
+  q <- sapply(1:2, function(h) quantile(sapply(PREM:FIN, function(t) mean(v[as.character((t - h - 4):(t - h))]) - v[as.character(t)]), c(0.1, 0.25, 0.75, 0.9), names = FALSE))
+  b <- bind_rows(lapply(names(f), function(m) data.frame(variable = nom, methode = m, annee = 2026:2027, prevision = f[[m]])))
+  k <- b$annee - 2025
+  b |> mutate(bas80 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[4, k], NA), bas50 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[3, k], NA),
+              haut50 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[2, k], NA), haut80 = ifelse(methode == "Moyenne des 5 dernières", prevision - q[1, k], NA))
 }
 pj <- bind_rows(proj("croissance_weo", "Croissance"), proj("inflation_weo", "Inflation")) |> mutate(across(where(is.numeric) & !annee, ~ round(.x, 2)))
-write.csv(pj, file.path(TAB, "11_previsions_annuelles_2025_2027.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(pj, file.path(TAB, "11_previsions_annuelles_2026_2027.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 print(pj |> filter(methode == "Moyenne des 5 dernières"))
 cat("\nFait.\n")

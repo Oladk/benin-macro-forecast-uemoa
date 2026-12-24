@@ -1,26 +1,26 @@
-# La moyenne des 5 dernières années prévoit la croissance et l'inflation du Bénin aussi bien que les modèles, et les prix mensuels n'aident qu'à partir du 6e mois
+# Bénin : aucune méthode ne prévoit nettement mieux la croissance qu'une simple moyenne, et les prix mensuels n'aident nettement à prévoir l'inflation qu'à partir de 8 mois connus
 
-**Données réelles et publiques :** FMI (Perspectives de l'économie mondiale et prix mensuels) et Banque mondiale, huit pays de l'UEMOA et le Nigeria. Mission fictive : le lecteur est une cellule de conjoncture d'un ministère de l'Économie. Étude indépendante, sans lien avec une administration réelle.
+**Données réelles et publiques :** FMI (Perspectives de l'économie mondiale et prix mensuels) et Banque mondiale, huit pays de l'UEMOA et le Nigeria. Étude indépendante, sans lien avec une administration réelle.
 
-**La question.** Quelle méthode prévoit le mieux la croissance et l'inflation du Bénin ? Des prix mensuels ou des trimestres estimés à partir de données annuelles améliorent-ils la prévision ? Quelle fourchette donner pour 2025-2027 ?
+**La question.** Quelle méthode prévoit le mieux la croissance et l'inflation du Bénin ? Des prix mensuels ou des trimestres estimés à partir de données annuelles améliorent-ils la prévision ? Quelle fourchette donner pour 2026 et 2027 ?
 
 **Ce que montrent les chiffres.**
 - Sur 20 prévisions à un an (2005-2024), la moyenne des 5 dernières années est la plus précise : erreur de 1,9 point sur la croissance et de 2,3 points sur l'inflation. Pour la croissance, aucune différence entre méthodes n'est significative (plus petit p : 0,45).
-- Des prix mensuels réels réduisent l'erreur sur l'inflation de l'année : 1,53 point sans mois connu, 0,78 avec 6 mois, 0,43 avec 9 mois. Avant le 6e mois, une prévision annuelle naïve (1,14) fait mieux.
+- Des prix mensuels réels réduisent l'erreur sur l'inflation de l'année : 1,53 point sans mois connu, 0,78 avec 6 mois, 0,36 avec 8 mois. Répéter l'inflation de l'an dernier donne 1,14. Le gain est possible, pas prouvé, à 6 mois (p = 0,23) et net à 8 mois (p = 0,03).
 - Des trimestres estimés à partir de l'annuel n'ajoutent pas d'information : corrélation de 0,44 avec les vrais trimestres, et pas de gain de prévision.
-- 2026-2027 : croissance 6,2 % par an (fourchette à 80 % : 4,3 à 8,7 %), contre 7,0 % et 6,8 % pour le FMI. Inflation 2026 : 0,7 %, avec dix mois de prix connus.
+- 2026-2027 : croissance 7,1 % par an (fourchette 2026 à 80 % : 5,1 à 9,5 %), contre 7,0 % et 6,8 % pour le FMI. Inflation 2026 : 0,7 %, avec dix mois de prix connus.
 
 ![Erreur sur l'inflation de l'année selon le nombre de mois connus](figures/03_mois_connus_et_erreur.png)
 
-**Recommandations** (chacune liée à l'équipe qui peut agir) :
-1. Cellule de conjoncture : garder la moyenne des 5 dernières années comme prévision de référence. Un modèle plus compliqué ne se publie que s'il fait mieux sur au moins 20 prévisions passées, avec une fourchette.
-2. Service des prix : ne pas annoncer de gain avant le 6e mois de l'année. Une fois six mois de prix publiés, donner l'inflation de l'année avec le modèle mensuel (erreur de 0,8 point) ; avant, rester sur la prévision annuelle.
-3. Comptes nationaux : ne pas fabriquer de trimestres, produire de vrais indicateurs trimestriels. Production, importations, recettes fiscales : un seul indicateur réel d'activité vaut mieux que des trimestres estimés.
-4. Direction du budget : bâtir le budget sur une fourchette de croissance, pas sur un point. Entre le rythme depuis 2017 (6,3 %) et le retour à la moyenne de 1990-2016 (4,4 %), le PIB de fin 2027 diffère de 4,0 points.
+**Recommandations :**
+1. Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette. Un modèle plus compliqué ne la remplace que s'il fait nettement mieux sur les prévisions passées.
+2. Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision. Ensuite, supposer que les prix restent au dernier niveau connu (erreur de 0,4 point). Avant, donner deux repères : l'inflation de l'an dernier et la moyenne des 5 dernières années.
+3. Trimestres : ne pas présenter des trimestres estimés comme des observations. La BCEAO et l'INStaD publient de vrais chiffres trimestriels pour le Bénin. Les tester est la prochaine étape.
+4. Budget : partir d'une fourchette de croissance, pas d'un seul chiffre. Entre le rythme depuis 2017 (6,3 %) et le retour à la moyenne de 1990-2016 (4,4 %), le PIB de fin 2027 diffère de 4,0 points.
 
 **Livrables :** [note d'une page](livrables/Note_previsions_macro_Benin.pdf) · [rapport complet](livrables/Rapport_previsions_macro_Benin.pdf) · [support de présentation](livrables/Benin_previsions_macro.pdf) ([PowerPoint](livrables/Benin_previsions_macro.pptx)) · [classeur Excel](livrables/Benin_previsions_macro.xlsx) · [journal des vérifications](docs/journal_des_controles.md)
 
-> **In short (English).** Using public IMF and World Bank data, this case study compares simple forecasting methods for Benin's growth and inflation over 20 one-year-ahead pseudo out-of-sample forecasts (2005-2024). A five-year moving average is the most accurate (RMSE 1,9 points for growth, 2,3 for inflation), although for growth no difference between methods is significant. Real monthly price data cut the error on the year's inflation from 1,53 to 0,78 points once six months are known, not before. Temporal disaggregation (Chow-Lin, Denton) produces quarters that add no information: they correlate 0,44 with the true quarters. Everything is written in R, and reruns with one command.
+> **In short (English).** Can simple methods forecast Benin's growth and inflation? Over 20 one-year-ahead forecasts (2005-2024), no method clearly beats a five-year average for growth (typical error: 1.9 points). For inflation, monthly prices clearly help once eight months of the year are known: the error falls from 1.1 to 0.4 points. The rule is simple: assume prices stay at their last known level. Quarters estimated from annual data do not improve the forecast. For 2026, growth is put at 7.1% (80% range: 5.1 to 9.5%). Official quarterly data exist but were not used here.
 
 ---
 
@@ -33,14 +33,14 @@
 
 ## 1. Le contexte
 
-Une cellule de conjoncture prépare ses prévisions de fin d'année. Elle doit choisir une méthode, dire si des données plus fréquentes l'aideraient, et donner une fourchette plutôt qu'un chiffre unique.
+Une équipe d'économistes (cas fictif) prépare ses prévisions de fin d'année. Elle doit choisir une méthode, dire si des données plus fréquentes l'aideraient, et donner une fourchette plutôt qu'un chiffre unique.
 
 ## 2. Les questions et la décision éclairée
 
 1. Quelle méthode simple prévoit le mieux la croissance et l'inflation à un an ?
 2. Les prix mensuels, une fois quelques mois de l'année connus, améliorent-ils la prévision de l'inflation de l'année ?
 3. Des trimestres estimés à partir de données annuelles (désagrégation temporelle) améliorent-ils la prévision ?
-4. Où se place la prévision 2025-2027 par rapport aux projections du FMI, et que changent deux scénarios de croissance ?
+4. Où se place la prévision 2026-2027 par rapport aux projections du FMI, et que changent deux scénarios de croissance ?
 
 Ce que cela aide à décider : garder une méthode de référence simple, savoir à quel moment de l'année publier une prévision d'inflation plus précise, ne pas fabriquer de trimestres, et présenter une fourchette.
 
@@ -50,16 +50,16 @@ Ce que cela aide à décider : garder une méthode de référence simple, savoir
 |---|---|
 | Sources | [FMI, base DataMapper](https://www.imf.org/external/datamapper) (annuel) ; [FMI, base CPI](https://data.imf.org) (indice mensuel des prix à la consommation) ; [Banque mondiale, WDI](https://data.worldbank.org) (contrôle) |
 | Licence | Données publiques, libres d'usage en citant la source. Les fichiers ne sont pas copiés dans ce dépôt : `scripts/get_data.py` les télécharge et consigne leur empreinte SHA-256 dans `data/raw/MANIFEST.csv` |
-| Période | Annuel : 1990 à 2024 observé ; 2025 estimation et 2026 et après projections du FMI, jamais utilisées pour estimer un modèle. Mensuel : janvier 2008 à octobre 2026 pour le Bénin, sans lacune (226 mois) |
+| Période | Annuel : 1990 à 2024 pour juger les méthodes ; 2025 sert de départ aux prévisions 2026-2027 ; 2026 et après sont des projections du FMI, jamais utilisées dans un modèle. Mensuel : janvier 2008 à octobre 2026 pour le Bénin, sans lacune (226 mois) |
 | Pays | Bénin, Burkina Faso, Côte d'Ivoire, Guinée-Bissau, Mali, Niger, Sénégal, Togo, plus le Nigeria |
-| Ce qui manque | PIB trimestriel du Bénin et tout indicateur d'activité mensuel ou trimestriel en libre accès : la croissance ne peut pas être prévue avec des données plus fréquentes |
+| Ce qui n'est pas utilisé | Les chiffres trimestriels publiés pour le Bénin : [BCEAO](https://www.bceao.int/sites/default/files/2026-09/Bulletin%20Trimestriel%20des%20Statistiques%20-%20juin%202026.pdf) (tableaux 7.1 et 8.6) et [INStaD](https://instad.bj/publications/publications-trimestrielles). La croissance est donc prévue avec des données annuelles seulement |
 
 ## 4. La méthode, et pourquoi
 
 - **Prévisions pseudo hors échantillon, fenêtre croissante.** Chaque année de 2005 à 2024 est prévue avec les données antérieures seulement. Limite : on utilise l'édition actuelle des données, pas celles de l'époque.
 - **Méthodes simples.** Naïf, moyenne depuis 1990, moyenne des 5 dernières années, AR(1), ARIMA choisi par BIC, AR(1) avec les partenaires, combinaison. Avec 35 années, un modèle plus riche ne se justifie pas.
 - **Test de Diebold-Mariano avec la correction de Harvey, Leybourne et Newbold**, adaptée aux petits échantillons.
-- **Prix mensuels.** Modèle saisonnier (SARIMA sur le logarithme de l'indice) ou glissement annuel conservé, à 0, 3, 6 et 9 mois connus, sur 12 années (2014-2025).
+- **Prix mensuels.** Prix gardés au dernier niveau connu, ou hausse sur un an conservée, de 0 à 11 mois connus, sur 12 années (2014-2025).
 - **Désagrégation temporelle avec le paquet `tempdisagg`.** Testée là où on connaît la vérité (les prix du Bénin), puis sur la prévision, puis sur la croissance sans indicateur.
 - **Fourchettes tirées des erreurs passées**, pas d'une formule.
 - **Outils.** R pour les analyses, Python pour la mise en page des livrables et pour recalculer les chiffres clés comme contrôle.
@@ -77,10 +77,10 @@ Ce que cela aide à décider : garder une méthode de référence simple, savoir
 |---|---|---|
 | Erreur, croissance, moyenne des 5 dernières années | 1,89 point (naïf : 2,11) | rapport 3.1, `tables/10b_erreurs_de_prevision_annuelles.csv` |
 | Erreur, inflation, moyenne des 5 dernières années | 2,31 points (naïf : 3,16) | rapport 3.1, `tables/10b_erreurs_de_prevision_annuelles.csv` |
-| Erreur sur l'inflation de l'année avec 0, 6 et 9 mois connus | 1,53, 0,78 puis 0,43 point | rapport 3.2, `tables/12c_erreurs_inflation_selon_les_mois_connus.csv` |
+| Erreur sur l'inflation de l'année avec 0, 6 et 8 mois connus | 1,53, 0,78 puis 0,36 point | rapport 3.2, `tables/12c_erreurs_inflation_selon_les_mois_connus.csv` |
 | Trimestres estimés contre vrais trimestres | corrélation 0,44 | rapport 3.3, `tables/14_retrouver_les_trimestres_caches.csv` |
 | Prévision de l'inflation, trimestres estimés | 1,22 contre 1,14 sans | rapport 3.3, `tables/15b_erreurs_trimestres_estimes_ou_vrais.csv` |
-| Croissance 2026 | 6,2 % (80 % : 4,3 à 8,7 %) ; FMI 7,0 % | rapport 3.4, `tables/17_synthese_previsions_et_projections_fmi.csv` |
+| Croissance 2026 | 7,1 % (80 % : 5,1 à 9,5 %) ; FMI 7,0 % | rapport 3.4, `tables/17_synthese_previsions_et_projections_fmi.csv` |
 | Inflation 2026 | 0,7 % ; FMI 0,8 % | rapport 3.4, `tables/13_inflation_2026_2027_depuis_prix_mensuels.csv` |
 | Écart de PIB fin 2027 entre deux rythmes de croissance | 4,0 points | rapport 3.5, `tables/18_scenarios_croissance.csv` |
 
@@ -95,9 +95,10 @@ Voir le haut de cette page et le chapitre 4 du [rapport](livrables/Rapport_previ
 ## 9. Limites
 
 - Vingt prévisions annuelles et douze années avec prix mensuels : les écarts entre méthodes sont souvent à la limite de ce qu'on peut affirmer.
-- Les valeurs sont celles de l'édition actuelle, pas celles de l'époque ; les prévisions passées du FMI ne sont pas disponibles, donc non évaluées.
-- Les fourchettes à deux et trois ans viennent d'erreurs à un an : elles sous-estiment l'incertitude.
-- Aucun indicateur trimestriel d'activité du Bénin en libre accès : pas de prévision de croissance avec des données plus fréquentes.
+- Les valeurs sont celles de l'édition actuelle, pas celles de l'époque ; les anciennes éditions du FMI existent, mais leurs prévisions ne sont pas évaluées ici.
+- La fourchette de croissance à 80 %, refaite année par année, a contenu la vraie valeur 11 à 13 fois sur 15, selon les années d'erreurs prises en compte.
+- De vrais chiffres trimestriels d'activité existent (BCEAO, INStaD). Ils ne sont pas testés ici : c'est la limite principale.
+- Le PIB est dans l'ancienne base. En juin 2026, l'INStaD a revu le PIB de 2023 en hausse de 25,2 %. Le niveau change ; les taux de croissance passés pourront être révisés.
 - Le lien entre l'inflation des partenaires et celle du Bénin est une association, pas une cause démontrée.
 
 ## 10. Outils

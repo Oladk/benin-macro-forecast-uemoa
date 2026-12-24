@@ -1,10 +1,8 @@
 "variable","annee","source","prevision","bas80","haut80","bas50","haut50","fmi","dans_fourchette_80"
-"Croissance",2025,"Moyenne des 5 dernières années (données annuelles)",6.24,4.26,8.65,5.1,8.03,8.1,TRUE
-"Croissance",2026,"Moyenne des 5 dernières années (données annuelles)",6.24,4.26,8.65,5.1,8.03,7,TRUE
-"Croissance",2027,"Moyenne des 5 dernières années (données annuelles)",6.24,4.26,8.65,5.1,8.03,6.8,TRUE
-"Inflation",2025,"Moyenne des 5 dernières années (données annuelles)",2,-0.89,4.9,0.24,3.09,1.1,TRUE
+"Croissance",2026,"Moyenne des 5 dernières années (données annuelles)",7.1,5.12,9.51,5.96,8.88,7,TRUE
+"Croissance",2027,"Moyenne des 5 dernières années (données annuelles)",7.1,5.02,9.49,6.04,9.05,6.8,TRUE
 "Inflation",2025,"Observé (prix mensuels)",1.1,NA,NA,NA,NA,1.1,NA
-"Inflation",2026,"Moyenne des 5 dernières années (données annuelles)",2,-0.89,4.9,0.24,3.09,0.8,TRUE
+"Inflation",2026,"Moyenne des 5 dernières années (données annuelles)",1.62,-1.27,4.52,-0.14,2.71,0.8,TRUE
 "Inflation",2026,"Prix mensuels, modèle SARIMA",0.7,0.45,0.95,0.57,0.83,0.8,TRUE
-"Inflation",2027,"Moyenne des 5 dernières années (données annuelles)",2,-0.89,4.9,0.24,3.09,2,TRUE
+"Inflation",2027,"Moyenne des 5 dernières années (données annuelles)",1.62,-0.92,4.61,-0.04,3.06,2,TRUE
 "Inflation",2027,"Prix mensuels, modèle SARIMA",1.61,-2.01,5.19,-0.31,3.42,2,TRUE

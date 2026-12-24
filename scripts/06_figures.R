@@ -47,12 +47,12 @@ sauve(g2, "02_prevu_contre_realise.png", 4.2)
 # 3. Mois connus et erreur sur l'inflation de l'année
 mi <- read.csv(file.path(TAB, "12c_erreurs_inflation_selon_les_mois_connus.csv"))
 ann_n <- mi$rmse[mi$methode == "Annuel : naïf"]
-sa <- mi |> filter(grepl("SARIMA|Glissement", methode)) |> mutate(methode = ifelse(methode == "SARIMA mensuel", "Modèle mensuel (SARIMA)", "Glissement annuel conservé"))
+sa <- mi |> filter(grepl("dernier niveau|Glissement", methode)) |> mutate(methode = ifelse(methode == "Prix au dernier niveau connu", "Prix gardés au dernier niveau connu", "Hausse sur un an conservée"))
 g3 <- ggplot(sa, aes(mois_connus, rmse, colour = methode)) + geom_hline(yintercept = ann_n, colour = ROUGE, linetype = "dashed", linewidth = 0.6) +
   geom_line(linewidth = 1) + geom_point(size = 2.2) +
-  annotate("text", x = 4.5, y = ann_n + 0.12, label = paste0("Prévision annuelle naïve faite en décembre : ", dec(ann_n, 2), " point"), colour = ROUGE, size = 3.3) +
-  scale_colour_manual(values = c("Modèle mensuel (SARIMA)" = BLEU, "Glissement annuel conservé" = GRIS)) + scale_x_continuous(breaks = c(0, 3, 6, 9)) +
-  labs(title = paste0("Les prix mensuels n'aident vraiment qu'à partir du 6e mois : l'erreur tombe de ", dec(sa$rmse[sa$mois_connus == 0 & sa$methode == "Modèle mensuel (SARIMA)"]), " à ", dec(sa$rmse[sa$mois_connus == 9 & sa$methode == "Modèle mensuel (SARIMA)"]), " point"),
+  annotate("text", x = 9, y = ann_n + 0.1, label = paste0("Prévision annuelle naïve faite en décembre : ", dec(ann_n, 2), " point"), colour = ROUGE, size = 3.3) +
+  scale_colour_manual(values = c("Prix gardés au dernier niveau connu" = BLEU, "Hausse sur un an conservée" = GRIS)) + scale_x_continuous(breaks = 0:11) +
+  labs(title = "Les prix mensuels font nettement mieux que l'inflation de l'an dernier à partir de 8 mois connus",
        subtitle = "Erreur (RMSE, en points) sur l'inflation annuelle, selon le nombre de mois de l'année déjà connus, 12 années de 2014 à 2025.",
        x = "Mois de l'année déjà connus au moment de la prévision", y = "Erreur (points de pourcentage)", caption = SRC) + theme_etude
 sauve(g3, "03_mois_connus_et_erreur.png", 4.2)
@@ -73,12 +73,12 @@ sauve(g4, "04_trimestres_estimes_et_vrais.png", 4.3)
 
 # 5. Fourchettes : croissance et inflation
 fs <- read.csv(file.path(TAB, "17_synthese_previsions_et_projections_fmi.csv"))
-hist_g <- ben |> filter(annee >= 2012, annee <= 2024) |> transmute(variable = "Croissance", annee, valeur = croissance_weo)
+hist_g <- ben |> filter(annee >= 2012, annee <= 2025) |> transmute(variable = "Croissance", annee, valeur = croissance_weo)
 mensann <- read.csv(file.path(TAB, "12_inflation_annuelle_depuis_prix_mensuels.csv"))
-hist_i <- ben |> filter(annee >= 2012, annee <= 2024) |> transmute(variable = "Inflation", annee, valeur = inflation_weo)
+hist_i <- ben |> filter(annee >= 2012, annee <= 2025) |> transmute(variable = "Inflation", annee, valeur = inflation_weo)
 hh <- bind_rows(hist_g, hist_i)
-fy <- fs |> filter(source != "Observé (prix mensuels)", annee >= 2025) |> mutate(groupe = ifelse(grepl("annuelles", source), "Moyenne des 5 dernières années", "Prix mensuels (SARIMA)"))
-fmi_l <- fs |> distinct(variable, annee, fmi) |> filter(annee >= 2025)
+fy <- fs |> filter(source != "Observé (prix mensuels)", annee >= 2026) |> mutate(groupe = ifelse(grepl("annuelles", source), "Moyenne des 5 dernières années", "Prix mensuels (SARIMA)"))
+fmi_l <- fs |> distinct(variable, annee, fmi) |> filter(annee >= 2026)
 g5 <- ggplot() + geom_line(data = hh, aes(annee, valeur), colour = BLEU, linewidth = 0.9) + geom_point(data = hh, aes(annee, valeur), colour = BLEU, size = 1.5) +
   geom_ribbon(data = fy, aes(annee, ymin = bas80, ymax = haut80, fill = groupe), alpha = 0.18) +
   geom_ribbon(data = fy, aes(annee, ymin = bas50, ymax = haut50, fill = groupe), alpha = 0.3) +
@@ -87,7 +87,7 @@ g5 <- ggplot() + geom_line(data = hh, aes(annee, valeur), colour = BLEU, linewid
   facet_wrap(~variable, scales = "free_y") +
   scale_colour_manual(values = c("Moyenne des 5 dernières années" = GRIS, "Prix mensuels (SARIMA)" = BLEU), aesthetics = c("colour", "fill")) +
   labs(title = "Les projections du FMI (losanges rouges) restent dans nos fourchettes à 80 %, mais celles-ci sont larges",
-       subtitle = "Historique (ligne pleine), prévisions 2025-2027 (tirets) avec fourchettes à 50 % et 80 % tirées des erreurs passées, et valeurs du FMI.",
+       subtitle = "Historique (ligne pleine), prévisions 2026-2027 (tirets) avec fourchettes à 50 % et 80 % tirées des erreurs passées, et valeurs du FMI.",
        x = NULL, y = "% par an", caption = paste(SRC, "Inflation 2026 : dix mois de prix connus, d'où une fourchette étroite.")) + theme_etude + theme(strip.text = element_text(face = "bold", colour = BLEU))
 sauve(g5, "05_previsions_et_fmi.png", 4.4)
 

@@ -25,17 +25,15 @@ prevoit <- function(t, m, methode) {
   if (methode == "Glissement constant") {          # les mois à venir gardent le glissement annuel du dernier mois connu
     gl <- y[length(y)] / y[length(y) - 12]
     fut <- sapply(1:h, function(i) idx[an == t - 1 & mo == m + i] * gl)
-  } else {                                         # SARIMA sur le logarithme de l'indice
-    ts_y <- ts(log(y), frequency = 12, start = c(an[1], 1))
-    f <- forecast(auto.arima(ts_y, ic = "bic", max.order = 4, stepwise = TRUE, approximation = FALSE), h = h)
-    fut <- exp(as.numeric(f$mean))
+  } else {                                         # les prix restent au niveau du dernier mois connu
+    fut <- rep(y[length(y)], h)
   }
   infl_annee_prevue(connus_t, fut, moy_an[as.character(t - 1)])
 }
 
-EVAL <- 2014:2025            # il faut au moins 6 ans de prix mensuels (2008-2013) pour estimer un modèle saisonnier
+EVAL <- 2014:2025            # il faut au moins 6 ans de prix mensuels (2008-2013) avant la première prévision
 res <- list()
-for (t in EVAL) for (m in c(0, 3, 6, 9)) for (me in c("Glissement constant", "SARIMA mensuel")) {
+for (t in EVAL) for (m in 0:11) for (me in c("Glissement constant", "Prix au dernier niveau connu")) {
   pr <- tryCatch(prevoit(t, m, me), error = function(e) NA_real_)
   res[[length(res) + 1]] <- data.frame(annee = t, mois_connus = m, methode = me, prevision = pr, realise = infl_an[as.character(t)])
 }
@@ -52,6 +50,11 @@ write.csv(r |> mutate(across(c(prevision, realise, erreur), ~ round(.x, 2))), fi
 mes <- r |> group_by(methode, mois_connus) |>
   summarise(rmse = round(sqrt(mean(erreur^2, na.rm = TRUE)), 2), mae = round(mean(abs(erreur), na.rm = TRUE), 2), biais = round(mean(erreur, na.rm = TRUE), 2), n = sum(!is.na(erreur)), .groups = "drop") |>
   arrange(mois_connus, rmse)
+# Test de Diebold-Mariano (correction HLN) contre la prévision annuelle naïve, sur les mêmes 12 années
+e_naif <- r$erreur[r$methode == "Annuel : naïf"]
+dm_p <- function(e) { d <- e^2 - e_naif^2; n <- length(d); s <- mean(d) / sqrt(var(d) / n) * sqrt((n - 1) / n); round(2 * pt(-abs(s), n - 1), 3) }
+pv <- r |> filter(methode != "Annuel : naïf") |> arrange(annee) |> group_by(methode, mois_connus) |> summarise(p_contre_naif = dm_p(erreur), .groups = "drop")
+mes <- left_join(mes, pv, by = c("methode", "mois_connus"))
 write.csv(mes, file.path(TAB, "12c_erreurs_inflation_selon_les_mois_connus.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 print(mes, n = 30)
 

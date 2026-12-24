@@ -81,8 +81,8 @@ for m, var_m in (("Annuel : moyenne des 5 dernières", "Moyenne des 5 dernières
 # 4. Prévision 2025-2027 : pas de projection dans l'échantillon d'estimation
 syn = pd.read_csv(T / "17_synthese_previsions_et_projections_fmi.csv")
 g_prev = syn[(syn.variable == "Croissance") & syn.source.str.startswith("Moyenne")].prevision.iloc[0]
-g_att = ben["croissance_weo"].loc[2020:2024].mean()
-check("Prévision de croissance 2026 = moyenne 2020-2024 (observé seulement)", f"{g_att:.2f}", f"{g_prev:.2f}", proche(g_prev, g_att, 0.01))
+g_att = ben["croissance_weo"].loc[2021:2025].mean()
+check("Prévision de croissance 2026 = moyenne 2021-2025", f"{g_att:.2f}", f"{g_prev:.2f}", proche(g_prev, g_att, 0.01))
 
 # 5. Prix mensuels : inflation annuelle et évaluation avec les mois connus, recalculées sans R
 cb["indice"] = cb.indice.astype(float)
@@ -112,8 +112,8 @@ for m in (0, 6, 9):
 e_n = [infl.loc[t - 1] - infl.loc[t] for t in range(2014, 2026)]
 att = me[me.methode == "Annuel : naïf"].rmse.iloc[0]
 check("Prévision annuelle naïve (inflation tirée des prix mensuels) : erreur recalculée", f"{att:.2f}", f"{rmse(e_n):.2f}", proche(rmse(e_n), att, 0.01))
-check("Plus on connaît de mois, moins l'erreur du modèle mensuel est grande", "0 mois > 3 > 6 > 9", " > ".join(f"{me[(me.methode == 'SARIMA mensuel') & (me.mois_connus == m)].rmse.iloc[0]:.2f}" for m in (0, 3, 6, 9)),
-      all(me[(me.methode == 'SARIMA mensuel') & (me.mois_connus == a)].rmse.iloc[0] > me[(me.methode == 'SARIMA mensuel') & (me.mois_connus == b)].rmse.iloc[0] for a, b in ((0, 3), (3, 6), (6, 9))))
+check("Plus on connaît de mois, moins l'erreur est grande (prix au dernier niveau connu)", "0 mois > 3 > 6 > 9", " > ".join(f"{me[(me.methode == 'Prix au dernier niveau connu') & (me.mois_connus == m)].rmse.iloc[0]:.2f}" for m in (0, 3, 6, 9)),
+      all(me[(me.methode == 'Prix au dernier niveau connu') & (me.mois_connus == a)].rmse.iloc[0] > me[(me.methode == 'Prix au dernier niveau connu') & (me.mois_connus == b)].rmse.iloc[0] for a, b in ((0, 3), (3, 6), (6, 9))))
 
 # 6. Désagrégation : la moyenne des trimestres estimés égale la moyenne annuelle observée (contrainte de la méthode)
 q = pd.read_csv(T / "14b_trimestres_vrais_et_estimes.csv")
