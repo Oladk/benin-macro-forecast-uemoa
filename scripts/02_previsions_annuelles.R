@@ -80,6 +80,19 @@ chocs <- tout |> filter(methode == "Combinaison") |> mutate(periode = case_when(
 write.csv(chocs, file.path(TAB, "10d_erreurs_selon_les_periodes.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 print(chocs)
 
+# ---------- Le choix de 5 années et la source comptent-ils ? Moyenne des k dernières années, FMI et Banque mondiale ----------
+fenetre <- function(var, nom, source, k) {
+  v <- setNames(ben[[var]], ben$annee); t <- PREM:FIN
+  e <- sapply(t, function(a) mean(v[as.character((a - k):(a - 1))]) - v[as.character(a)]); en <- v[as.character(t - 1)] - v[as.character(t)]
+  data.frame(variable = nom, source = source, annees_dans_la_moyenne = k, rmse = round(sqrt(mean(e^2)), 2), rmse_naif = round(sqrt(mean(en^2)), 2),
+             p_dm_contre_naif = round(dm(e, en), 2), biais_depuis_2017 = round(mean(e[t >= 2017]), 2))
+}
+sensib <- bind_rows(lapply(3:8, function(k) bind_rows(fenetre("croissance_weo", "Croissance", "FMI", k), fenetre("croissance", "Croissance", "Banque mondiale", k),
+                                                      fenetre("inflation_weo", "Inflation", "FMI", k), fenetre("inflation", "Inflation", "Banque mondiale", k)))) |>
+  arrange(variable, source, annees_dans_la_moyenne)
+write.csv(sensib, file.path(TAB, "10e_sensibilite_fenetre_et_source.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+print(sensib)
+
 # ---------- Prévisions pour 2026 et 2027 avec les données annuelles jusqu'en 2025 ----------
 # Modèle retenu : moyenne des 5 dernières années (la plus faible erreur pour les deux variables). Fourchettes = erreurs observées hors échantillon.
 proj <- function(var, nom) {

@@ -5,7 +5,7 @@
 **La question.** Quelle méthode prévoit le mieux la croissance et l'inflation du Bénin ? Des prix mensuels ou des trimestres estimés à partir de données annuelles améliorent-ils la prévision ? Quelle fourchette donner pour 2026 et 2027 ?
 
 **Ce que montrent les chiffres.**
-- Sur 20 prévisions à un an (2005-2024), la moyenne des 5 dernières années est la plus précise : erreur de 1,9 point sur la croissance et de 2,3 points sur l'inflation. Pour la croissance, aucune différence entre méthodes n'est significative (plus petit p : 0,45).
+- Sur 20 prévisions à un an (2005-2024), la moyenne des 5 dernières années est la plus précise : erreur de 1,9 point sur la croissance et de 2,3 points sur l'inflation. Pour la croissance, aucune différence entre méthodes n'est significative (p d'au moins 0,43 pour les méthodes qui font mieux que les deux repères). Depuis 2017, cette moyenne prévoit trop bas, de 0,95 point en moyenne.
 - Des prix mensuels réels réduisent l'erreur sur l'inflation de l'année : 1,53 point sans mois connu, 0,78 avec 6 mois, 0,36 avec 8 mois. Répéter l'inflation de l'an dernier donne 1,14. Le gain est possible, pas prouvé, à 6 mois (p = 0,23) et net à 8 mois (p = 0,03).
 - Des trimestres estimés à partir de l'annuel n'ajoutent pas d'information : corrélation de 0,44 avec les vrais trimestres, et pas de gain de prévision.
 - 2026-2027 : croissance 7,1 % par an (fourchette 2026 à 80 % : 5,1 à 9,5 %), contre 7,0 % et 6,8 % pour le FMI. Inflation 2026 : 0,7 %, avec dix mois de prix connus.
@@ -16,7 +16,7 @@
 1. Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette. Un modèle plus compliqué ne la remplace que s'il fait nettement mieux sur les prévisions passées.
 2. Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision. Ensuite, supposer que les prix restent au dernier niveau connu (erreur de 0,4 point). Avant, donner deux repères : l'inflation de l'an dernier et la moyenne des 5 dernières années.
 3. Trimestres : ne pas présenter des trimestres estimés comme des observations. La BCEAO et l'INStaD publient de vrais chiffres trimestriels pour le Bénin. Les tester est la prochaine étape.
-4. Budget : partir d'une fourchette de croissance, pas d'un seul chiffre. Entre le rythme depuis 2017 (6,3 %) et le retour à la moyenne de 1990-2016 (4,4 %), le PIB de fin 2027 diffère de 4,0 points.
+4. Budget : partir d'une fourchette de croissance, pas d'un seul chiffre. Pour 2026, retenir 5,1 à 9,5 %, autour de 7,1 %, et tester le budget avec 4,4 % (moyenne de 1990-2016) : le PIB de fin 2027 serait alors 4,0 points plus bas qu'au rythme depuis 2017.
 
 **Livrables :** [note d'une page](livrables/Note_previsions_macro_Benin.pdf) · [rapport complet](livrables/Rapport_previsions_macro_Benin.pdf) · [support de présentation](livrables/Benin_previsions_macro.pdf) ([PowerPoint](livrables/Benin_previsions_macro.pptx)) · [classeur Excel](livrables/Benin_previsions_macro.xlsx) · [journal des vérifications](docs/journal_des_controles.md)
 

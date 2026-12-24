@@ -99,7 +99,7 @@ def main():
         if body is None:
             manquants.append(f"CPI mensuel {pays}")
             continue
-        rows.append(["FMI CPI (SDMX)", f"CPI_{pays}", url, sha256(body), date.today().isoformat()])
+        rows.append(["FMI CPI (SDMX, en-tête Accept: application/json)", f"CPI_{pays}", url, sha256(body), date.today().isoformat()])
         print("CPI mensuel", pays, "ok", flush=True)
     with open(RAW / "MANIFEST.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

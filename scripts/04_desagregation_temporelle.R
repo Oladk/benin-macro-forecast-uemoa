@@ -2,7 +2,7 @@
 # Trois essais :
 #  A. Peut-on retrouver les vrais trimestres cachés ? Test possible pour les prix du Bénin, car on connaît les vrais trimestres.
 #  B. Prévoir l'inflation annuelle avec (1) l'annuel seul, (2) des trimestres estimés, (3) les vrais trimestres.
-#  C. Même idée pour la croissance, sans indicateur trimestriel d'activité disponible (il n'en existe pas en libre accès pour le Bénin).
+#  C. Même idée pour la croissance, sans indicateur trimestriel. Des chiffres trimestriels du Bénin existent (BCEAO, INStaD) ; ils ne sont pas utilisés ici.
 source("scripts/00_config.R")
 suppressPackageStartupMessages({ library(tempdisagg); library(forecast) })
 set.seed(2026)

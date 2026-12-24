@@ -50,7 +50,7 @@ ann_n <- mi$rmse[mi$methode == "Annuel : naïf"]
 sa <- mi |> filter(grepl("dernier niveau|Glissement", methode)) |> mutate(methode = ifelse(methode == "Prix au dernier niveau connu", "Prix gardés au dernier niveau connu", "Hausse sur un an conservée"))
 g3 <- ggplot(sa, aes(mois_connus, rmse, colour = methode)) + geom_hline(yintercept = ann_n, colour = ROUGE, linetype = "dashed", linewidth = 0.6) +
   geom_line(linewidth = 1) + geom_point(size = 2.2) +
-  annotate("text", x = 9, y = ann_n + 0.1, label = paste0("Prévision annuelle naïve faite en décembre : ", dec(ann_n, 2), " point"), colour = ROUGE, size = 3.3) +
+  annotate("text", x = 11, hjust = 1, y = ann_n + 0.1, label = paste0("Prévision annuelle naïve faite en décembre : ", dec(ann_n, 2), " point"), colour = ROUGE, size = 3.3) +
   scale_colour_manual(values = c("Prix gardés au dernier niveau connu" = BLEU, "Hausse sur un an conservée" = GRIS)) + scale_x_continuous(breaks = 0:11) +
   labs(title = "Les prix mensuels font nettement mieux que l'inflation de l'an dernier à partir de 8 mois connus",
        subtitle = "Erreur (RMSE, en points) sur l'inflation annuelle, selon le nombre de mois de l'année déjà connus, 12 années de 2014 à 2025.",

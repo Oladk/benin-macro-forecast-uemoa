@@ -13,7 +13,7 @@
   },
   {
    "type": "stats",
-   "title": "Le plus simple est le plus précis, et les prix mensuels n'aident que tard dans l'année",
+   "title": "Aucune méthode ne bat nettement une moyenne simple, et les prix mensuels n'aident que tard dans l'année",
    "stats": [
     {
      "value": "1,9 pt",
@@ -71,8 +71,8 @@
    "ratio": 0.6056,
    "heading": "Ce qu'il faut retenir",
    "bullets": [
-    "Croissance : aucune méthode n'est significativement meilleure (plus petit p : 0,45)",
-    "Inflation : 2,3 point contre 3,2 pour le naïf",
+    "Croissance : aucune méthode n'est significativement meilleure (p d'au moins 0,43)",
+    "Inflation : 2,3 points contre 3,2 pour le naïf",
     "1994 fausse les modèles longs"
    ],
    "alt": "Erreur de chaque méthode annuelle",
@@ -157,27 +157,36 @@
    "source": "Source : FMI (WEO et prix mensuels), Banque mondiale ; calculs de l'auteur."
   },
   {
-   "type": "bullets",
+   "type": "table",
    "title": "Quatre recommandations",
-   "bullets": [
-    {
-     "text": "Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette.",
-     "bold": true
-    },
-    {
-     "text": "Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision.",
-     "bold": true
-    },
-    {
-     "text": "Trimestres : ne pas présenter des trimestres estimés comme des observations.",
-     "bold": true
-    },
-    {
-     "text": "Budget : partir d'une fourchette de croissance, pas d'un seul chiffre.",
-     "bold": true
-    }
+   "header": [
+    "Recommandation",
+    "Ce que cela veut dire"
    ],
-   "source": "Le détail de chaque recommandation est dans la note et le rapport."
+   "rows": [
+    [
+     "Croissance : partir de la moyenne des 5 dernières années, toujours avec une fourchette.",
+     "Un modèle plus compliqué ne la remplace que s'il fait nettement mieux sur les prévisions passées."
+    ],
+    [
+     "Inflation : attendre 8 mois de prix publiés avant de resserrer la prévision.",
+     "Ensuite, supposer que les prix restent au dernier niveau connu (erreur de 0,4 point). Avant, donner deux repères : l'inflation de l'an dernier et la moyenne des 5 dernières années."
+    ],
+    [
+     "Trimestres : ne pas présenter des trimestres estimés comme des observations.",
+     "La BCEAO et l'INStaD publient de vrais chiffres trimestriels pour le Bénin. Les tester est la prochaine étape."
+    ],
+    [
+     "Budget : partir d'une fourchette de croissance, pas d'un seul chiffre.",
+     "Pour 2026, retenir 5,1 à 9,5 %, autour de 7,1 %, et tester le budget avec 4,4 % (moyenne de 1990-2016) : le PIB de fin 2027 serait alors 4,0 points plus bas qu'au rythme depuis 2017."
+    ]
+   ],
+   "colW": [
+    3.4,
+    5.6
+   ],
+   "fontSize": 11,
+   "source": "Étude de cas indépendante."
   },
   {
    "type": "bullets",

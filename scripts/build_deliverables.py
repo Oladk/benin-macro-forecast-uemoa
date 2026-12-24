@@ -21,7 +21,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "support"))
-from livrables import EDGE, build_deck, build_memo  # noqa: E402
+from livrables import EDGE, build_deck  # noqa: E402
+from note_simple import SIGNATURE, build_note, image  # noqa: E402
 
 T, FIG, OUT = ROOT / "tables", ROOT / "figures", ROOT / "livrables"
 OUT.mkdir(exist_ok=True)
@@ -83,7 +84,12 @@ def e(var, meth, col="rmse"):
 g_m5, g_naif, g_moy = e("Croissance", M5), e("Croissance", NAIF), e("Croissance", MOY90)
 i_m5, i_naif, i_moy = e("Inflation", M5), e("Inflation", NAIF), e("Inflation", MOY90)
 i_p_naif, i_p_moy = e("Inflation", M5, "p_dm_contre_naif"), e("Inflation", M5, "p_dm_contre_moyenne")
-g_pmin = er[(er.variable == "Croissance") & er.p_dm_contre_naif.notna()].p_dm_contre_naif.min()
+# Plus petit p parmi les méthodes qui font mieux que le repère (naïf ou moyenne depuis 1990)
+_g = er[er.variable == "Croissance"]
+g_pmin = min(_g[_g.rmse < g_naif].p_dm_contre_naif.min(), _g[_g.rmse < g_moy].p_dm_contre_moyenne.min())
+fen = rd("10e_sensibilite_fenetre_et_source.csv").set_index(["variable", "source", "annees_dans_la_moyenne"])
+f6, f7, f5 = (fen.loc[("Croissance", "FMI", k)] for k in (6, 7, 5))
+i_p_bm = fen.loc[("Inflation", "Banque mondiale", 5)].p_dm_contre_naif
 g_best_other = er[(er.variable == "Croissance") & (er.methode != M5)].rmse.min()
 meilleure_g = er[er.variable == "Croissance"].sort_values("rmse").methode.iloc[0]
 choc = rd("10d_erreurs_selon_les_periodes.csv")
@@ -195,7 +201,7 @@ BREF = (f"Sur 20 prévisions à un an (2005-2024), aucune méthode ne prévoit n
 
 CONSTATS = [
     ("Les modèles ne battent guère une moyenne simple.",
-     f"Pour la croissance, aucune méthode n'est significativement meilleure que la prévision naïve ou que la moyenne depuis 1990 (le plus petit p du test de Diebold-Mariano est {fr(g_pmin, 2)}). "
+     f"Pour la croissance, aucune méthode n'est significativement meilleure que la prévision naïve ou que la moyenne depuis 1990 (test de Diebold-Mariano : p d'au moins {fr(g_pmin, 2)}). "
      f"Pour l'inflation, la moyenne des 5 dernières années fait mieux que la prévision naïve ({fr(i_m5)} contre {fr(i_naif)} points, à la limite du significatif : p = {fr(i_p_naif, 2)}) et que la moyenne depuis 1990 ({fr(i_moy)} points, p = {fr(i_p_moy, 2)})."),
     ("Les prix mensuels aident, mais tard dans l'année.",
      f"Erreur sur l'inflation de l'année : {fr(s0, 2)} point sans aucun mois connu, {fr(s6, 2)} avec 6 mois, {fr(s8, 2)} avec 8 mois, contre {fr(a_naif12, 2)} si l'on répète l'inflation de l'an dernier. Le gain est possible, pas prouvé, à 6 mois (p = {fr(p6, 2)}) et net à 8 mois (p = {fr(p8, 2)})."),
@@ -213,7 +219,7 @@ RECO = [
     ("Trimestres : ne pas présenter des trimestres estimés comme des observations.",
      "La BCEAO et l'INStaD publient de vrais chiffres trimestriels pour le Bénin. Les tester est la prochaine étape."),
     ("Budget : partir d'une fourchette de croissance, pas d'un seul chiffre.",
-     f"Entre le rythme depuis 2017 ({fr(g_ap)} %) et le retour à la moyenne de 1990-2016 ({fr(g_av)} %), le PIB de fin 2027 diffère de {fr(cum_rythme - cum_retour)} points."),
+     f"Pour 2026, retenir {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %, autour de {fr(gm[2026].prevision)} %, et tester le budget avec {fr(g_av)} % (moyenne de 1990-2016) : le PIB de fin 2027 serait alors {fr(cum_rythme - cum_retour)} points plus bas qu'au rythme depuis 2017."),
 ]
 BASE = ("Données publiques du FMI et de la Banque mondiale, édition actuelle, PIB en ancienne base. Vingt prévisions pour l'annuel, douze pour les prix mensuels : "
         "peu pour départager des méthodes proches. Étude indépendante, sans lien avec une administration réelle.")
@@ -274,7 +280,7 @@ def rapport():
 <ul>
 <li><b>Annuel (FMI et Banque mondiale).</b> Croissance et inflation de 1990 à 2024, soit 35 années. Les huit pays de l'UEMOA et le Nigeria. C'est peu pour estimer un modèle.</li>
 <li><b>Prix mensuels (FMI, base CPI).</b> Un indice des prix du Bénin existe chaque mois de janvier 2008 à octobre 2026, sans aucune lacune (226 mois). Les prix des huit pays de l'UEMOA et du Nigeria sont aussi disponibles, à partir de 1997 à 2010 selon les pays.</li>
-<li><b>PIB trimestriel : publié, mais non utilisé ici.</b> La BCEAO (Bulletin trimestriel des statistiques) donne la croissance trimestrielle du Bénin : 6,9 % puis 6,6 % aux deux premiers trimestres de 2026. Elle donne aussi la production industrielle. L'INStaD publie des comptes trimestriels. L'étude teste seulement des trimestres estimés.</li>
+<li><b>PIB trimestriel : publié, mais non utilisé ici.</b> La BCEAO (Bulletin trimestriel des statistiques) donne la croissance trimestrielle du Bénin : 6,9 % puis 6,6 % aux deux premiers trimestres de 2026, soit 6,75 % en moyenne, proche de notre prévision pour l'année ({fr(gm[2026].prevision)} %). Elle donne aussi la production industrielle. L'INStaD publie des comptes trimestriels. L'étude teste seulement des trimestres estimés.</li>
 </ul>
 <p>L'évaluation va jusqu'en 2024. Les prévisions 2026-2027 partent de 2025, dont la valeur est aussi publiée par la Banque mondiale. Les valeurs du FMI pour 2026 et après sont des projections : elles servent de point de comparaison et ne sont jamais utilisées pour estimer un modèle. Les prix mensuels, eux, sont observés jusqu'en octobre 2026. Les fichiers bruts sont dans <code>data/raw/</code>, jamais modifiés, avec leur empreinte SHA-256.</p>
 <h3>Deux séries d'inflation qui ne se superposent pas toujours</h3>
@@ -299,6 +305,7 @@ def rapport():
 {t_er}
 <p>La moyenne des 5 dernières années est la plus précise pour les deux variables, de peu pour la croissance ({fr(g_m5, 2)} contre {fr(g_naif, 2)} pour le naïf et {fr(g_moy, 2)} pour la moyenne depuis 1990). Pour la croissance, aucune différence n'est significative : on ne peut pas dire qu'un modèle prévoit mieux qu'un autre. Pour l'inflation, la différence est nette contre la moyenne depuis 1990 (p = {fr(i_p_moy, 2)}) et à la limite contre le naïf (p = {fr(i_p_naif, 2)}). Les modèles longs font moins bien parce que 1994 (dévaluation du franc CFA, inflation de 38,5 %) pèse sur leur moyenne : ils prévoient une inflation trop forte (biais de {fr(e('Inflation', MOY90, 'biais'), 1)} points).</p>
 {fig('02_prevu_contre_realise.png', 'Figure 2. Prévision de la moyenne des 5 dernières années, faite un an plus tôt, contre valeur réalisée.')}
+<p><b>Trois fragilités.</b> Le choix de 5 années est une convention : avec 6 ou 7 années, l'erreur sur la croissance serait un peu plus faible ({fr(f6.rmse, 2)} et {fr(f7.rmse, 2)} contre {fr(f5.rmse, 2)}), sans différence nette avec le naïf. Depuis 2017, cette moyenne prévoit trop bas : {fr(-f5.biais_depuis_2017, 2)} point de moins que la croissance réelle, en moyenne. Enfin, avec l'inflation de la Banque mondiale, l'avantage sur le naïf n'est plus à la limite du significatif (p = {fr(i_p_bm, 2)}).</p>
 <p><b>Les années de chocs.</b> Les années du Covid et du choc des prix (2020 à 2022) ne sont pas les pires : l'erreur est de {fr(choc[(choc.variable=='Croissance') & (choc.periode.str.startswith('Covid'))].rmse.iloc[0], 2)} point sur la croissance et de {fr(choc[(choc.variable=='Inflation') & (choc.periode.str.startswith('Covid'))].rmse.iloc[0], 2)} sur l'inflation, contre {fr(choc[(choc.variable=='Croissance') & (choc.periode.str.startswith('Autres'))].rmse.iloc[0], 2)} et {fr(choc[(choc.variable=='Inflation') & (choc.periode.str.startswith('Autres'))].rmse.iloc[0], 2)} les autres années (calculs faits avec la combinaison des méthodes). Trois années seulement : on ne peut pas en conclure grand-chose, sinon que ces chocs n'ont pas dégradé la méthode de façon visible.</p>
 {t_choc}
 
@@ -342,7 +349,7 @@ def rapport():
 <h2>5. Limites</h2>
 <ul>
 <li><b>Peu de prévisions.</b> 20 prévisions annuelles et 12 années avec prix mensuels : les écarts entre méthodes sont souvent à la limite de ce qu'on peut affirmer.</li>
-<li><b>Données non datées de l'époque.</b> Les valeurs sont celles de l'édition actuelle. Une vraie évaluation « en temps réel » demanderait les éditions anciennes, qui ne sont pas disponibles ici.</li>
+<li><b>Données non datées de l'époque.</b> Les valeurs sont celles de l'édition actuelle. Une vraie évaluation « en temps réel » demanderait les éditions anciennes : elles existent, mais ne sont pas utilisées ici.</li>
 <li><b>Les prévisions du FMI ne sont pas évaluées.</b> Les anciennes éditions existent, mais elles ne sont pas utilisées ici : on compare seulement les valeurs de l'édition actuelle à nos fourchettes.</li>
 <li><b>Fourchettes à plusieurs années.</b> Celle de 2026 vient des erreurs passées à un an, celle de 2027 des erreurs à deux ans. Avec si peu d'années, elles restent approximatives.</li>
 <li><b>Une seule inflation de référence selon l'évaluation.</b> L'annuel utilise la série du FMI, le mensuel celle des prix ; elles diffèrent de plus d'un demi-point pour {len(ecart_src)} années sur 17.</li>
@@ -356,7 +363,7 @@ def rapport():
 <p>Même principe que les tableaux « écarts entre prévisions et réalisations » des rapports de politique monétaire. Chaque case donne la prévision faite un an plus tôt et, entre parenthèses, l'écart avec le réalisé (prévu moins réalisé, en points) ; un écart positif est une prévision trop haute.</p>
 {t_ec}
 <h3>B. Reproduire l'analyse</h3>
-<p><code>python scripts/run_all.py</code> télécharge les données (ou réutilise celles de <code>data/raw/</code>), lance les six scripts R, construit le classeur Excel, les livrables et le journal des vérifications. Prérequis : R 4.4 ou plus avec les paquets de <code>scripts/install_packages.R</code>, Python avec pandas et statsmodels, Node.js, PowerPoint et Microsoft Edge pour les PDF.</p>
+<p><code>python scripts/run_all.py</code> télécharge les données (ou réutilise celles de <code>data/raw/</code>), lance les sept scripts R, construit le classeur Excel, les livrables et le journal des vérifications. Prérequis : R 4.4 ou plus avec les paquets de <code>scripts/install_packages.R</code>, Python avec pandas et statsmodels, Node.js, PowerPoint et Microsoft Edge pour les PDF.</p>
 <h3>C. Glossaire</h3>
 <ul>
 <li><b>Prévision pseudo hors échantillon :</b> prévision faite avec les seules données connues à l'époque, comparée ensuite au réalisé.</li>
@@ -380,12 +387,62 @@ def rapport():
 
 
 # ------------------------------------------------------------------ note d'une page
+def graphique_croissance():
+    """Croissance observée depuis 2010, puis prévision 2026-2027 avec sa fourchette."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    obs = panel[(panel.pays == "BEN") & panel.annee.between(2010, 2025)].set_index("annee").croissance
+    f_, ax = plt.subplots(figsize=(7.4, 1.95))
+    ax.bar(obs.index, obs, color="#1F4E79", width=0.66)
+    ax.bar([2026, 2027], [gm[a].prevision for a in (2026, 2027)], color="#A9C1DA", width=0.66)
+    for a in (2026, 2027):
+        ax.plot([a, a], [gm[a].bas80, gm[a].haut80], color="#14213D", linewidth=1.6)
+        ax.text(a, gm[a].haut80 + 0.25, fr(gm[a].haut80), ha="center", fontsize=9.5, color="#14213D")
+        ax.text(a, gm[a].bas80 - 1.35, fr(gm[a].bas80), ha="center", fontsize=9.5, color="#14213D")
+    for a, v in obs.items():
+        ax.text(a, v + 0.2, fr(v), ha="center", fontsize=9, color="#14213D")
+    ax.text(2027.5, gm[2027].prevision, f"prévision\n{fr(gm[2027].prevision)} %", va="center", fontsize=10, color="#14213D")
+    ax.set(xlim=(2009.4, 2029), ylim=(0, 11.2), xticks=list(range(2010, 2028)), yticks=[])
+    ax.tick_params(length=0, labelsize=9.5)
+    for c in ("top", "right", "left"):
+        ax.spines[c].set_visible(False)
+    f_.tight_layout(pad=0.3)
+    return image(f_)
+
+
 def note():
-    build_memo(OUT / "Note_previsions_macro_Benin.pdf", title="Note de prévision macroéconomique", topic="Bénin, 2005-2027", date=DATE,
-               to=nb(TO), sender=AUTHOR, subject=nb("Quelle méthode pour prévoir la croissance et l'inflation, et que dire pour 2026-2027 ?"),
-               bottom_line=nb(BREF), findings=nb(CONSTATS), chart=png_b64("03_mois_connus_et_erreur.png"),
-               chart_caption=nb("Erreur sur l'inflation de l'année selon le nombre de mois connus. Ligne rouge : prévision annuelle naïve. Source : FMI."),
-               recommendations=nb(RECO), base_and_limits=nb(BASE))
+    """Écrite pour quelqu'un qui découvre l'étude : pas de terme technique sans explication."""
+    build_note(
+        OUT / "Note_previsions_macro_Benin.pdf",
+        titre=f"Bénin : environ {fr(gm[2026].prevision, 0)} % de croissance attendue en 2026, et un budget à tester avec {fr(g_av)} %",
+        qui=SIGNATURE + "J'ai refait 20 années de prévisions avec plusieurs méthodes, puis comparé chacune à ce qui s'est vraiment passé. Outils : R, Python, Excel.",
+        question="Pour préparer son budget, un État doit prévoir deux chiffres : de combien l'économie va grandir (la croissance) et de combien les prix vont monter (l'inflation). "
+                 "S'il prévoit trop haut, les impôts attendus n'arrivent pas. Quelle méthode se trompe le moins, et que donne-t-elle pour le Bénin ?",
+        reponse=f"<b>Pour la croissance, la méthode la plus simple suffit : prendre la moyenne des cinq dernières années.</b> Elle donne {fr(gm[2026].prevision)} % en 2026 comme en 2027. "
+                f"Comme elle se trompe souvent d'un à deux points, il faut garder en tête une fourchette : de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} % en 2026. "
+                f"Les prix, eux, monteraient peu en 2026 : {fr(im_m[2026].prevision)} %, d'après les prix déjà connus de janvier à octobre.",
+        graphique_titre="Croissance du Bénin, en %. Trait noir : la fourchette calculée à partir des erreurs passées (8 chances sur 10)",
+        graphique=graphique_croissance(),
+        constats=[
+            ("Les calculs plus compliqués n'apportent presque rien.",
+             "J'ai essayé sept façons de prévoir la croissance, dont cette moyenne, avec les seuls chiffres connus avant chaque année à prévoir. Aucune ne fait nettement mieux qu'elle."),
+            ("Pour les prix, on peut prévoir l'année dès que les chiffres d'août sont sortis.",
+             f"Avec huit mois de prix connus, on se trompe de {fr(s8)} point en moyenne, contre {fr(a_naif12)} si l'on reprend le chiffre de l'année d'avant."),
+            ("Un retour au rythme d'avant 2017 coûterait cher.",
+             f"De 1990 à 2016, l'économie grandissait de {fr(g_av)} % par an. À ce rythme, elle grandirait de {fr(cum_retour, 0)} % au total en 2026 et 2027. Au rythme de 2017 à 2024 ({fr(g_ap)} % par an), ce serait {fr(cum_rythme, 0)} %."),
+        ],
+        recommandations=[
+            (f"Écrire le budget avec {fr(gm[2026].prevision, 0)} % de croissance,", f"et indiquer à côté la fourchette : de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %."),
+            (f"Vérifier que le budget tient encore avec {fr(g_av)} %,", "le rythme d'avant 2017, et choisir à l'avance les dépenses à reporter dans ce cas."),
+            ("Refaire la prévision des prix chaque année en septembre,", "quand les prix de janvier à août sont publiés."),
+        ],
+        reserves=[
+            f"Le Fonds monétaire international (FMI) prévoit presque la même croissance : {fr(fmi_g[2026], 0)} % en 2026, {fr(fmi_g[2027])} % en 2027. Les deux peuvent se tromper.",
+            f"Aucune de ces méthodes ne voit venir une crise ou une sécheresse. Pour les prix de 2027, il est trop tôt : environ {fr(im_m[2027].prevision)} %, mais la fourchette va de {fr(im_m[2027].bas80)} à {fr(im_m[2027].haut80)} %.",
+            "En juin 2026, le Bénin a revu la mesure de son économie. Ces prévisions, faites avec les anciens chiffres, seront à refaire.",
+        ],
+        sources="Sources : FMI et Banque mondiale. Étude indépendante, sans lien avec une administration. Rapport complet, tableaux et code : github.com/Oladk/benin-macro-forecast-uemoa")
 
 
 # ------------------------------------------------------------------ support PowerPoint
@@ -397,7 +454,7 @@ def deck():
         {"type": "title", "title": nb("Prévoir la croissance et l'inflation du Bénin : que valent les modèles ?"),
          "subtitle": nb("Prévisions annuelles, prix mensuels, trimestres estimés et scénarios, de 2005 à 2027"),
          "note": nb(f"Pour : {TO}. Données réelles et publiques. {DATE}.")},
-        {"type": "stats", "title": nb("Le plus simple est le plus précis, et les prix mensuels n'aident que tard dans l'année"),
+        {"type": "stats", "title": nb("Aucune méthode ne bat nettement une moyenne simple, et les prix mensuels n'aident que tard dans l'année"),
          "stats": nb([{"value": f"{fr(g_m5)} pt", "label": "d'erreur sur la croissance avec la moyenne des 5 dernières années (20 prévisions)", "tone": "bleu"},
                       {"value": f"{fr(i_m5)} pts", "label": "d'erreur sur l'inflation avec la même méthode", "tone": "bleu"},
                       {"value": f"{fr(s6)} pt", "label": "d'erreur sur l'inflation de l'année avec 6 mois de prix connus", "tone": "bon"},
@@ -410,7 +467,7 @@ def deck():
                       {"h": "Tester", "t": "Le test de Diebold-Mariano dit si un écart est assez net pour ne pas venir du hasard.", "focus": True},
                       {"h": "Fourchettes", "t": "Elles viennent des erreurs passées de la méthode, pas d'une formule."}])},
         img("01_erreurs_methodes_annuelles.png", f"La moyenne des 5 dernières années est la plus précise, de peu : {fr(g_m5)} point sur la croissance", "Ce qu'il faut retenir",
-            [f"Croissance : aucune méthode n'est significativement meilleure (plus petit p : {fr(g_pmin, 2)})", f"Inflation : {fr(i_m5)} point contre {fr(i_naif)} pour le naïf", "1994 fausse les modèles longs"], "Erreur de chaque méthode annuelle"),
+            [f"Croissance : aucune méthode n'est significativement meilleure (p d'au moins {fr(g_pmin, 2)})", f"Inflation : {fr(i_m5)} points contre {fr(i_naif)} pour le naïf", "1994 fausse les modèles longs"], "Erreur de chaque méthode annuelle"),
         img("02_prevu_contre_realise.png", "La prévision reste près du niveau moyen et ne voit pas les à-coups", "Prévu et réalisé",
             ["Barres : valeur réalisée", "Ligne : prévision faite un an plus tôt", "Les erreurs viennent surtout de la variabilité courante"], "Prévu contre réalisé"),
         img("03_mois_connus_et_erreur.png", f"Les prix mensuels aident nettement à partir de 8 mois connus : {fr(s8)} point d'erreur", "Mois connus",
@@ -421,8 +478,8 @@ def deck():
             [f"Croissance : {fr(gm[2026].prevision)} % (de {fr(gm[2026].bas80)} à {fr(gm[2026].haut80)} %), FMI {fr(fmi_g[2026])} % et {fr(fmi_g[2027])} %", f"Inflation 2026 : {fr(im_m[2026].prevision)} % avec 10 mois connus, FMI {fr(fmi_i[2026])} %", f"Glissement annuel d'octobre 2026 : {fr(gliss_oct26)} %"], "Prévisions et projections du FMI"),
         img("06_scenarios_croissance.png", f"Fin 2027, le PIB diffère de {fr(cum_rythme - cum_retour)} points entre les deux rythmes", "Scénarios",
             [f"Rythme depuis 2017 : {fr(g_ap)} % par an", f"Retour à 1990-2016 : {fr(g_av)} % par an", f"Choc de +1 point chez les partenaires : environ +{fr(choc1.effet_sur_le_benin, 1)} point au Bénin"], "Scénarios de croissance"),
-        {"type": "bullets", "title": nb("Quatre recommandations"), "bullets": nb([{"text": t, "bold": True} for t, x in RECO]),
-         "source": "Le détail de chaque recommandation est dans la note et le rapport."},
+        {"type": "table", "title": nb("Quatre recommandations"), "header": nb(["Recommandation", "Ce que cela veut dire"]), "rows": nb([[t, x] for t, x in RECO]),
+         "colW": [3.4, 5.6], "fontSize": 11, "source": "Étude de cas indépendante."},
         {"type": "bullets", "title": nb("Limites : ce que cette étude ne dit pas"),
          "bullets": nb(["20 prévisions annuelles et 12 années avec prix mensuels : des écarts souvent à la limite", "Données de l'édition actuelle, pas celles de l'époque", "Anciennes prévisions du FMI : elles existent, mais ne sont pas évaluées ici",
                         "PIB en ancienne base : +25,2 % sur 2023 depuis juin 2026", "Vrais trimestres (BCEAO, INStaD) non utilisés", "Étude de cas fictive : aucune position officielle"]),
